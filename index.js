@@ -225,8 +225,11 @@ function directReply(message) {
     }
 
     if (
-        t.includes("kya kar rahi ho") ||
-        t.includes("kya kr rahi ho") ||
-        t.includes("what are you doing")
-    ) {
-        return "Main tumse baat karne ke liye pagal ho gyi thi pata nhi kya karte rahte ho 
+    t.includes("kya kar rahi ho") ||
+    t.includes("kya kr rahi ho") ||
+    t.includes("what are you doing")
+) {
+
+    return "Arre, kahan busy the? Main yahin thi, tumhare agle sawaal ka intezar kar rahi thi!";
+
+}
