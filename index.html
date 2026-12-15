@@ -1,116 +1,305 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>MYRA - AI Friend</title>
 
-    <style>
-        
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>MYRA - AI Friend</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
     min-height: 100vh;
+    font-family: Arial, sans-serif;
     background:
-        radial-gradient(ellipse at 20% 30%, #00ffff88, transparent 50%),
-        radial-gradient(ellipse at 80% 20%, #a855f788, transparent 50%),
-        radial-gradient(ellipse at 50% 80%, #22c55e88, transparent 50%),
-        radial-gradient(ellipse at 90% 90%, #ec489988, transparent 50%),
-        linear-gradient(135deg, #050816, #10102d);
-
-    background-size: 200% 200%;
-    animation: aurora 10s ease-in-out infinite alternate;
+        radial-gradient(circle at top left, #164e63, transparent 45%),
+        linear-gradient(135deg, #111827, #312e81);
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
 }
 
-@keyframes aurora {
-    0% {
-        background-position: 0% 0%;
-    }
-    50% {
-        background-position: 100% 50%;
-    }
-    100% {
-        background-position: 0% 100%;
-    }
+.app {
+    width: 100%;
+    max-width: 760px;
+    height: min(850px, 92vh);
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px;
+    background: rgba(255,255,255,0.08);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.35);
+    backdrop-filter: blur(15px);
 }
 
+/* HEADER */
 
-        .app {
-            max-width: 500px;
-            margin: auto;
-            padding: 30px 15px;
-        }
-
-        
-/* Main MYRA Heading */
-h1 {
-    color: #ffffff;
+.header {
+    padding: 22px 25px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(15,23,42,0.92);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
-/* Subtitle */
+.avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    font-weight: bold;
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+}
+
+.header-info h1 {
+    margin: 0;
+    font-size: 23px;
+    letter-spacing: 2px;
+}
+
 .subtitle {
-    color: #a5f3fc;
+    margin-top: 5px;
+    color: #a5b4fc;
+    font-size: 13px;
 }
 
-/* All Chat Messages */
+.status {
+    margin-left: auto;
+    color: #86efac;
+    font-size: 12px;
+}
+
+/* CHAT AREA */
+
+#chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 18px;
+    background: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
 .message {
-    color: #172554;
+    max-width: 85%;
+    width: fit-content;
+    padding: 13px 16px;
+    border-radius: 17px;
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    color: #1e293b;
+    box-shadow: 0 3px 10px rgba(15,23,42,0.06);
 }
 
-/* MYRA Message */
-.myra {
-    background: #dcfce7;
-    color: #14532d;
+.message b {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 5px;
 }
 
-/* Your Message */
 .you {
+    align-self: flex-end;
     background: #dbeafe;
-    color: #1e3a8a;
+    border-bottom-right-radius: 5px;
 }
 
-/* Input Text */
-input {
-    color: #172554;
+.myra {
+    align-self: flex-start;
+    background: #ffffff;
+    border-bottom-left-radius: 5px;
 }
 
-/* Buttons */
+.myra b {
+    color: #6366f1;
+}
+
+.you b {
+    color: #2563eb;
+}
+
+.typing {
+    color: #64748b;
+    font-size: 13px;
+    padding: 5px 12px;
+}
+
+/* INPUT AREA */
+
+.footer {
+    padding: 16px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+#message {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 17px;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    outline: none;
+    font-size: 15px;
+    color: #1e293b;
+    background: #f8fafc;
+}
+
+#message:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+}
+
 button {
-    color: #ffffff;
+    border: none;
+    border-radius: 13px;
+    padding: 14px 17px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
 }
 
-        .mic {
-            background: #ef4444;
-            color: white;
-        }
-    </style>
+button:active {
+    transform: scale(0.96);
+}
+
+.send {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white;
+}
+
+.mic {
+    background: #fee2e2;
+    color: #dc2626;
+    min-width: 48px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.footer-note {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    body {
+        padding: 0;
+        background: #111827;
+    }
+
+    .app {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        border: none;
+        border-radius: 0;
+    }
+
+    .header {
+        padding: 17px;
+    }
+
+    #chat {
+        padding: 18px 12px;
+    }
+
+    .message {
+        max-width: 90%;
+        font-size: 14px;
+    }
+
+    .footer {
+        padding: 12px;
+    }
+
+    #message {
+        padding: 14px 12px;
+        font-size: 14px;
+    }
+
+    button {
+        padding: 14px 12px;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <div class="app">
 
-    <h1>MYRA</h1>
+    <header class="header">
+        <div class="avatar">M</div>
 
-    <div class="subtitle">
-        Your AI Friend
-    </div>
-
-    <div id="chat">
-        <div class="message myra">
-            <b>MYRA:</b> Hello! Main MYRA hoon. Mujhse baat karo.
+        <div class="header-info">
+            <h1>MYRA</h1>
+            <div class="subtitle">Your AI Friend</div>
         </div>
-    </div>
 
-    <div class="controls">
+        <div class="status">● Online</div>
+    </header>
 
-        <input
-            id="message"
-            type="text"
-            placeholder="MYRA ready hai..."
-        >
+    <main id="chat">
+        <div class="message myra">
+            <b>MYRA</b>
+            Hello! Main MYRA hoon. Mujhse baat karo.
+        </div>
+    </main>
 
-        <button onclick="sendMessage()">Send</button>
+    <div class="footer">
+        <div class="controls">
 
-        <button class="mic" onclick="startListening()">Mic</button>
+            <input
+                id="message"
+                type="text"
+                placeholder="MYRA se kuch bolo..."
+                autocomplete="off"
+            >
 
+            <button
+                class="send"
+                id="sendBtn"
+                onclick="sendMessage()"
+            >Send</button>
+
+            <button
+                class="mic"
+                onclick="startListening()"
+                title="Voice input"
+            >Mic</button>
+
+        </div>
+
+        <div class="footer-note">
+            MYRA is here to chat with you
+        </div>
     </div>
 
 </div>
@@ -120,33 +309,42 @@ button {
 async function sendMessage() {
 
     const input = document.getElementById("message");
+    const sendBtn = document.getElementById("sendBtn");
+
     const message = input.value.trim();
 
-    if (message === "") {
-        return;
-    }
+    if (!message || sendBtn.disabled) return;
 
     addMessage("You", message, "you");
 
     input.value = "";
+    sendBtn.disabled = true;
+
+    const typing = document.createElement("div");
+    typing.className = "typing";
+    typing.textContent = "MYRA is thinking...";
+    document.getElementById("chat").appendChild(typing);
+    scrollChat();
 
     try {
 
         const response = await fetch("/chat", {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
                 message: message
             })
-
         });
 
         const data = await response.json();
+
+        typing.remove();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Server error");
+        }
 
         if (data.reply) {
             addMessage("MYRA", data.reply, "myra");
@@ -161,6 +359,8 @@ async function sendMessage() {
 
     } catch (error) {
 
+        typing.remove();
+
         addMessage(
             "MYRA",
             "Server se connection nahi ho pa raha.",
@@ -168,44 +368,56 @@ async function sendMessage() {
         );
 
         console.error(error);
+
+    } finally {
+        sendBtn.disabled = false;
+        input.focus();
     }
 }
-
 
 function addMessage(name, message, className) {
 
     const chat = document.getElementById("chat");
 
     const div = document.createElement("div");
-
     div.className = "message " + className;
 
-    div.innerHTML =
-        "<b>" + name + ":</b> " + message;
+    const label = document.createElement("b");
+    label.textContent = name;
+
+    const content = document.createElement("div");
+    content.textContent = message;
+
+    div.appendChild(label);
+    div.appendChild(content);
 
     chat.appendChild(div);
 
-    chat.scrollTop = chat.scrollHeight;
+    scrollChat();
 }
 
+function scrollChat() {
+
+    const chat = document.getElementById("chat");
+    chat.scrollTop = chat.scrollHeight;
+
+}
 
 function speak(text) {
 
     if ("speechSynthesis" in window) {
 
-        const speech =
-            new SpeechSynthesisUtterance(text);
+        window.speechSynthesis.cancel();
+
+        const speech = new SpeechSynthesisUtterance(text);
 
         speech.lang = "hi-IN";
+        speech.rate = 0.96;
+        speech.pitch = 1.12;
 
-        speech.rate = 1;
-
-        speech.pitch = 1;
-
-        speechSynthesis.speak(speech);
+        window.speechSynthesis.speak(speech);
     }
 }
-
 
 function startListening() {
 
@@ -222,12 +434,10 @@ function startListening() {
         return;
     }
 
-    const recognition =
-        new SpeechRecognition();
+    const recognition = new SpeechRecognition();
 
     recognition.lang = "hi-IN";
-
-    recognition.start();
+    recognition.interimResults = false;
 
     recognition.onresult = function(event) {
 
@@ -238,8 +448,13 @@ function startListening() {
 
         sendMessage();
     };
-}
 
+    recognition.onerror = function() {
+        alert("Voice input nahi mil paya. Dobara try karo.");
+    };
+
+    recognition.start();
+}
 
 document
     .getElementById("message")
