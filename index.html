@@ -335,7 +335,9 @@
     let selectedImageBase64 = null;
     let isVoiceEnabled = true;
     let isCallActive = false;
+    let currentAudio = null;
 
+    // Speech Recognition Setup
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     if (SpeechRecognition) {
@@ -344,61 +346,67 @@
         recognition.interimResults = false;
     }
 
+    // Voice On/Off Toggle
     function toggleVoice() {
         isVoiceEnabled = !isVoiceEnabled;
         document.getElementById("voiceToggleBtn").textContent = isVoiceEnabled ? "🔊" : "🔇";
-        if (!isVoiceEnabled) window.speechSynthesis.cancel();
+        if (!isVoiceEnabled && currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+        }
     }
 
-    // Natural Girl Voice Selection & Speaking
-    function speakText(text, onEndCallback = null) {
+    // Sweet Natural Girl Voice via Backend MP3 Audio (Works directly in Chrome!)
+    async function speakText(text, onEndCallback = null) {
         if (!isVoiceEnabled && !isCallActive) {
             if (onEndCallback) onEndCallback();
             return;
         }
-        window.speechSynthesis.cancel();
+
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+        }
 
         const cleanText = text
             .replace(/[\u{1F600}-\u{1F6FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}|\u{1F300}-\u{1F5FF}|\u{1F900}-\u{1F9FF}]/gu, '')
             .replace(/[*#_~`]/g, '')
             .trim();
 
-        const utterance = new SpeechSynthesisUtterance(cleanText);
-        utterance.lang = "hi-IN";
-        utterance.pitch = 1.08;
-        utterance.rate = 0.98;
-
-        const voices = window.speechSynthesis.getVoices();
-        
-        const preferredVoice = 
-            voices.find(v => v.name.includes("Swara")) ||
-            voices.find(v => v.name.includes("Neerja")) ||
-            voices.find(v => v.name.includes("Google हिन्दी")) ||
-            voices.find(v => v.lang === "hi-IN" && v.name.toLowerCase().includes("female")) ||
-            voices.find(v => v.lang === "hi-IN") ||
-            voices.find(v => v.lang === "en-IN");
-
-        if (preferredVoice) {
-            utterance.voice = preferredVoice;
+        if (!cleanText) {
+            if (onEndCallback) onEndCallback();
+            return;
         }
 
-        utterance.onstart = () => {
-            if (isCallActive) {
-                document.getElementById("callStatus").textContent = "MYRA bol rahi hai...";
-                document.getElementById("callAvatar").classList.add("speaking");
-            }
-        };
+        const chunks = cleanText.match(/.{1,180}(\s|$)/g) || [cleanText];
 
-        utterance.onend = () => {
-            if (isCallActive) {
-                document.getElementById("callAvatar").classList.remove("speaking");
-            }
-            if (onEndCallback) onEndCallback();
-        };
+        if (isCallActive) {
+            document.getElementById("callStatus").textContent = "MYRA bol rahi hai...";
+            document.getElementById("callAvatar").classList.add("speaking");
+        }
 
-        window.speechSynthesis.speak(utterance);
+        for (let i = 0; i < chunks.length; i++) {
+            if (!isVoiceEnabled && !isCallActive) break;
+            const part = chunks[i].trim();
+            if (!part) continue;
+
+            await new Promise((resolve) => {
+                const audio = new Audio(`/tts?text=${encodeURIComponent(part)}`);
+                currentAudio = audio;
+                audio.playbackRate = 1.06; // Sweet, lively female tone ke liye
+                audio.onended = resolve;
+                audio.onerror = resolve;
+                audio.play().catch(resolve);
+            });
+        }
+
+        if (isCallActive) {
+            document.getElementById("callAvatar").classList.remove("speaking");
+        }
+        if (onEndCallback) onEndCallback();
     }
 
+    // Photo Select & Compress
     function handleImageSelect(event) {
         const file = event.target.files[0];
         if (!file) return;
@@ -431,9 +439,10 @@
         previewBar.style.display = "none";
     }
 
+    // Chat Mic
     function startChatMic() {
         if (!recognition) {
-            alert("Tumhare browser mein mic support nahi hai, Chrome ya Edge use karo!");
+            alert("Tumhare browser mein mic support nahi hai, Chrome use karo!");
             return;
         }
         micBtn.classList.add("recording");
@@ -500,9 +509,10 @@
         if (e.key === "Enter") sendMessage();
     });
 
+    // ================= LIVE CALLING SYSTEM =================
     function startLiveCall() {
         if (!recognition) {
-            alert("Live call ke liye Chrome ya Edge browser use karo!");
+            alert("Live call ke liye Chrome browser use karo!");
             return;
         }
         isCallActive = true;
@@ -559,12 +569,13 @@
 
     function endLiveCall() {
         isCallActive = false;
-        window.speechSynthesis.cancel();
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+        }
         try { recognition.stop(); } catch (e) {}
         document.getElementById("callOverlay").style.display = "none";
     }
-
-    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 </script>
 
 </body>
