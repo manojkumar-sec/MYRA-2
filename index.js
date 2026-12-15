@@ -201,7 +201,7 @@ function directReply(message) {
         t === "hii myra" ||
         t === "hello myra"
     ) {
-        return "Hii Manoj! Kaise ho?" ladki pataya ya ese hi single ghum rhe ho🤣🤣 ;
+        return "Hii Manoj! Kaise ho? ladki pataya ya ese hi single ghum rhe ho🤣🤣";
     }
 
     if (
