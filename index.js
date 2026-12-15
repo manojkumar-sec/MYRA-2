@@ -42,7 +42,6 @@ let conversation = [];
 let cachedTextModel = null;
 let cachedVisionModel = null;
 
-// Groq se khud active models ki list nikalne wala function
 async function getAvailableModels(apiKey) {
     if (cachedTextModel && cachedVisionModel) {
         return { textModel: cachedTextModel, visionModel: cachedVisionModel };
@@ -54,21 +53,16 @@ async function getAvailableModels(apiKey) {
         const data = await res.json();
         const models = (data.data || []).map(m => m.id);
 
-        // Text ke liye best available model
         cachedTextModel = models.find(m => m.includes("llama-3.3"))
             || models.find(m => m.includes("llama-3.1"))
             || models.find(m => m.includes("llama3"))
             || models.find(m => m.includes("gemma"))
-            || models.find(m => m.includes("mixtral"))
             || models.find(m => !m.includes("whisper") && !m.includes("guard"))
             || "llama3-8b-8192";
 
-        // Photo/Vision ke liye best available model
         cachedVisionModel = models.find(m => m.includes("vision") || m.includes("scout") || m.includes("maverick"))
             || cachedTextModel;
 
-        console.log("Selected Text Model:", cachedTextModel);
-        console.log("Selected Vision Model:", cachedVisionModel);
         return { textModel: cachedTextModel, visionModel: cachedVisionModel };
     } catch (e) {
         return { textModel: "llama3-8b-8192", visionModel: "llama-3.2-11b-vision-preview" };
@@ -77,6 +71,35 @@ async function getAvailableModels(apiKey) {
 
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// Natural Female Voice Audio Endpoint (Chrome ke liye)
+app.get("/tts", async (req, res) => {
+    try {
+        const text = req.query.text;
+        if (!text) return res.status(400).send("No text");
+
+        // Free Google TTS Hindi Female Voice (Chrome mein bilkul natural sunai deti hai)
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=hi&client=tw-ob`;
+        const response = await fetch(url, {
+            headers: {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+            }
+        });
+
+        if (!response.ok) throw new Error("TTS fetch failed");
+
+        const arrayBuffer = await response.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
+
+        res.set({
+            "Content-Type": "audio/mpeg",
+            "Content-Length": buffer.length
+        });
+        res.send(buffer);
+    } catch (error) {
+        res.status(500).send("TTS error");
+    }
 });
 
 app.post("/chat", async (req, res) => {
@@ -129,7 +152,7 @@ app.post("/chat", async (req, res) => {
         const data = await response.json();
 
         if (!response.ok || data.error) {
-            cachedTextModel = null; // Reset cache agar error aaye
+            cachedTextModel = null;
             return res.json({
                 reply: `Asli Error (${modelToUse}): ${data.error?.message || "API check karo!"}`
             });
