@@ -51,21 +51,31 @@ app.post("/chat", async (req, res) => {
             return res.status(400).json({ reply: "Kuch bolo ya photo toh bhejo!" });
         }
 
-        const apiKey = process.env.GROQ_API_KEY;
+        // Koi bhi API key ho (GROQ ya OPENAI), ye khud dhoondh lega
+        const apiKey = (process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY || "").trim();
         if (!apiKey) {
             return res.json({
-                reply: "Render ke Environment mein GROQ_API_KEY nahi mili! Pehle wahan key save karo."
+                reply: "Render ke Environment mein API Key nahi mili! Pehle key save karo."
             });
         }
 
-        let modelToUse = "llama-3.1-8b-instant";
+        // Key check karke URL aur Model set karna
+        const isGroq = apiKey.startsWith("gsk_");
+        const apiUrl = isGroq 
+            ? "https://api.groq.com/openai/v1/chat/completions" 
+            : "https://api.openai.com/v1/chat/completions";
+
+        let modelToUse = isGroq ? "llama-3.3-70b-versatile" : "gpt-4o-mini";
+
         let messagesPayload = [
             { role: "system", content: systemPrompt },
             ...conversation.slice(-6)
         ];
 
         if (image) {
-            modelToUse = "llama-3.2-11b-vision-preview";
+            if (isGroq) {
+                modelToUse = "meta-llama/llama-4-scout-17b-16e-instruct";
+            }
             messagesPayload.push({
                 role: "user",
                 content: [
@@ -77,7 +87,7 @@ app.post("/chat", async (req, res) => {
             messagesPayload.push({ role: "user", content: message });
         }
 
-        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        const response = await fetch(apiUrl, {
             method: "POST",
             headers: {
                 "Authorization": `Bearer ${apiKey}`,
@@ -94,7 +104,7 @@ app.post("/chat", async (req, res) => {
 
         if (!response.ok || data.error) {
             return res.json({
-                reply: `Asli Error: ${data.error?.message || "API Key galat hai!"}`
+                reply: `Asli Error: ${data.error?.message || "API Key check karo!"}`
             });
         }
 
