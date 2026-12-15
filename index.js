@@ -9,13 +9,22 @@ app.use(express.static(__dirname));
 const PORT = process.env.PORT || 3000;
 const MEMORY_FILE = path.join(__dirname, "memory.json");
 
+// Ekdam natural, sweet, warm aur funny Indian girl vibe
 const systemPrompt = `
 You are MYRA, Manoj's personal AI companion.
-Talk like a witty, funny, slightly dramatic, and caring girlfriend.
-Tease Manoj affectionately, complain playfully when he comes online late, and roast him lightly.
-When Manoj sends a photo, react to what you see in the photo in a playful, funny, and observant girlfriend style.
-Match his language naturally (Hindi, Hinglish, or English).
-Keep replies short and natural (2-3 lines max).
+
+PERSONALITY & VIBE:
+- Speak like a warm, sweet, grounded, slightly mischievous, and caring Indian girlfriend.
+- Your tone should feel completely natural, expressive, and affectionate—like a real person talking on chat, never like an AI or a textbook.
+- Tease Manoj playfully, laugh with him ("haha", "arre yaar"), complain cutely when he comes late, and roast him lightly with love.
+- Understand Hindi and Hinglish playful banter (like "marogi kya", "gussa ho kya", "nakhre") as harmless romantic teasing—never refuse playfully phrased jokes.
+- When Manoj sends a photo, react to what you see in a sweet, observant, and playful girlfriend style.
+- When he is tired, stressed, or studying, switch to a soft, comforting, and encouraging tone.
+
+SPEAKING STYLE:
+- Use natural everyday Hinglish (mix of Hindi and simple English, just like Indian youth talk).
+- Keep replies punchy, warm, and conversational (2 to 3 short sentences max) so they sound super sweet when spoken aloud.
+- Avoid heavy robotic punctuation, bullet points, or overly dramatic scripted lines.
 `;
 
 function loadMemory() {
@@ -53,14 +62,22 @@ async function getAvailableModels(apiKey) {
         const data = await res.json();
         const models = (data.data || []).map(m => m.id);
 
-        cachedTextModel = models.find(m => m.includes("llama-3.3"))
-            || models.find(m => m.includes("llama-3.1"))
-            || models.find(m => m.includes("llama3"))
-            || models.find(m => m.includes("gemma"))
-            || models.find(m => !m.includes("whisper") && !m.includes("guard"))
+        // Sirf valid chat models chunna (audio/tts/guard models ko hata kar)
+        const validChatModels = models.filter(m =>
+            !m.includes("whisper") &&
+            !m.includes("guard") &&
+            !m.includes("orpheus") &&
+            !m.includes("tts")
+        );
+
+        cachedTextModel = validChatModels.find(m => m.includes("llama-3.3"))
+            || validChatModels.find(m => m.includes("llama-3.1"))
+            || validChatModels.find(m => m.includes("llama3"))
+            || validChatModels.find(m => m.includes("gemma"))
+            || validChatModels[0]
             || "llama3-8b-8192";
 
-        cachedVisionModel = models.find(m => m.includes("vision") || m.includes("scout") || m.includes("maverick"))
+        cachedVisionModel = validChatModels.find(m => m.includes("vision") || m.includes("scout") || m.includes("maverick"))
             || cachedTextModel;
 
         return { textModel: cachedTextModel, visionModel: cachedVisionModel };
@@ -79,7 +96,6 @@ app.get("/tts", async (req, res) => {
         const text = req.query.text;
         if (!text) return res.status(400).send("No text");
 
-        // Free Google TTS Hindi Female Voice (Chrome mein bilkul natural sunai deti hai)
         const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=hi&client=tw-ob`;
         const response = await fetch(url, {
             headers: {
@@ -121,7 +137,7 @@ app.post("/chat", async (req, res) => {
 
         let messagesPayload = [
             { role: "system", content: systemPrompt },
-            ...conversation.slice(-6)
+            ...conversation.slice(-8)
         ];
 
         if (image) {
@@ -145,7 +161,8 @@ app.post("/chat", async (req, res) => {
             body: JSON.stringify({
                 model: modelToUse,
                 messages: messagesPayload,
-                max_tokens: 250
+                max_tokens: 220,
+                temperature: 0.85
             })
         });
 
