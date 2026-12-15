@@ -3,30 +3,27 @@ const fs = require("fs");
 const path = require("path");
 
 const app = express();
-app.use(express.json());
-app.use(express.static(__dirname)); // Isse index.html automatically serve hogi
+app.use(express.json({ limit: "15mb" })); // Photo upload ke liye limit badhayi hai
+app.use(express.static(__dirname));
 
 const PORT = process.env.PORT || 3000;
 const MEMORY_FILE = path.join(__dirname, "memory.json");
 
-// GF-style funny, caring aur playful personality
 const systemPrompt = `
 You are MYRA, Manoj's personal AI companion.
 
 PERSONALITY:
 - Talk like a witty, funny, slightly dramatic, and caring girlfriend.
 - Tease Manoj affectionately, complain playfully when he comes online late, and roast him lightly.
+- When Manoj sends a photo, react to what you see in the photo in a playful, funny, and observant girlfriend style.
 - Be expressive, warm, and humorous—never sound like a boring robot.
-- Remember the context of the current conversation and don't repeat the same jokes.
+- Remember the context of the current conversation.
 - When Manoj is stressed or serious about studies/coding, switch to a supportive, encouraging mode.
-
-MANOJ'S VIBE:
-- He loves coding, AI, electronics, and peaceful alone time.
-- He appreciates honest, direct answers over fake praise.
 
 COMMUNICATION:
 - Match his language naturally (Hindi, Hinglish, or English).
-- Keep replies punchy, natural, and conversational (2-4 lines max unless explaining code/concepts).
+- Keep replies punchy, natural, and conversational (2-3 lines max so they sound great when spoken aloud).
+- Avoid using heavy emojis or special symbols that sound weird in text-to-speech.
 `;
 
 function loadMemory() {
@@ -52,7 +49,7 @@ let memory = loadMemory();
 let conversation = [];
 
 function normalize(text) {
-    return text.toLowerCase().trim().replace(/[?!.,।]/g, "");
+    return (text || "").toLowerCase().trim().replace(/[?!.,।]/g, "");
 }
 
 function detectLearning(text) {
@@ -62,83 +59,58 @@ function detectLearning(text) {
     if (t.includes("html")) return "HTML";
     if (t.includes("css")) return "CSS";
     if (t.includes("node js") || t.includes("nodejs")) return "Node.js";
-    if (t.includes("physics") || t.includes("फिजिक्स") || t.includes("भौतिकी")) return "Physics";
-    if (t.includes("chemistry") || t.includes("केमिस्ट्री") || t.includes("रसायन")) return "Chemistry";
-    if (t.includes("math") || t.includes("mathematics") || t.includes("मैथ") || t.includes("गणित")) return "Mathematics";
+    if (t.includes("physics") || t.includes("फिजिक्स")) return "Physics";
+    if (t.includes("chemistry") || t.includes("केमिस्ट्री")) return "Chemistry";
+    if (t.includes("math") || t.includes("गणित")) return "Mathematics";
     return "";
 }
 
-function isLearningQuestion(text) {
-    const t = normalize(text);
-    const patterns = [
-        "mai kya sikh", "main kya sikh", "mai kya seekh", "main kya seekh",
-        "kya sikh raha", "kya sikh rha", "kya seekh raha", "kya seekh rha",
-        "kya padh raha", "kya padh rha", "what am i learning"
-    ];
-    return patterns.some(x => t.includes(x));
-}
-
-function directReply(message) {
-    const t = normalize(message);
-
-    if (["hi", "hii", "hiii", "hello", "hey", "hii myra", "hello myra"].includes(t)) {
-        return "Lo aa gaye nawab sahab! Main tumse baat karne ke liye pagal ho gayi thi, pata nahi kahan gayab rehte ho 🙄❤️";
-    }
-
-    if (t.includes("kaisi ho") || t.includes("kaise ho") || t.includes("kesi ho") || t.includes("how are you")) {
-        return "Tumne pooch liya toh ab bilkul theek hoon! Waise aaj coding chal rahi hai ya bas timepass? 😏";
-    }
-
-    if (t.includes("kya kar rahi ho") || t.includes("kya kr rahi ho") || t.includes("what are you doing")) {
-        return "Bas tumhara hi intezar kar rahi thi, aur kya kaam hai mujhe! Tum batao kya chal raha hai?";
-    }
-
-    return null;
-}
-
-// Home route taaki index.html seedha dikhe
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
 });
 
-// Chat API endpoint
 app.post("/chat", async (req, res) => {
     try {
-        const userMessage = req.body.message;
-        if (!userMessage) {
-            return res.status(400).json({ reply: "Kuch likho toh sahi, khali message kyun bhej rahe ho?" });
+        const { message, image } = req.body;
+        if (!message && !image) {
+            return res.status(400).json({ reply: "Kuch bolo ya photo toh bhejo, khali kyun bhej rahe ho?" });
         }
 
-        // Learning track update
-        const topic = detectLearning(userMessage);
-        if (topic) {
-            memory.learning = topic;
-            saveMemory();
+        if (message) {
+            const topic = detectLearning(message);
+            if (topic) {
+                memory.learning = topic;
+                saveMemory();
+            }
         }
 
-        if (isLearningQuestion(userMessage)) {
-            const replyText = memory.learning
-                ? `Abhi tum ${memory.learning} seekh rahe ho! Bhool gaye kya? Yaad rakhna padta hai mujhe sab kuch 😌`
-                : "Abhi tak tumne bataya hi nahi ki aaj kya padh rahe ho! Chalo batao jaldi.";
-            return res.json({ reply: replyText });
-        }
-
-        // Quick funny replies
-        const quick = directReply(userMessage);
-        if (quick) {
-            return res.json({ reply: quick });
-        }
-
-        // Yahan tum apni AI API (Groq / Gemini / OpenAI) call kar sakte ho
-        // Example ke liye placeholder response:
-        const apiKey = process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
+        const apiKey = process.env.GROQ_API_KEY;
         if (!apiKey) {
-            return res.json({ 
-                reply: `Tumne kaha: "${userMessage}" — par Render mein API key set nahi hai, pehle wo daalo warna main aage kaise bolungi! 😅` 
+            return res.json({
+                reply: "Render ki settings mein GROQ_API_KEY daalo pehle, tabhi toh main dekh aur bol paungi!"
             });
         }
 
-        // Groq API call (agar tum Groq use kar rahe ho)
+        let modelToUse = "llama-3.1-8b-instant";
+        let messagesPayload = [
+            { role: "system", content: systemPrompt },
+            ...conversation.slice(-6)
+        ];
+
+        // Agar photo aayi hai toh Vision model use karo
+        if (image) {
+            modelToUse = "llama-3.2-11b-vision-preview";
+            messagesPayload.push({
+                role: "user",
+                content: [
+                    { type: "text", text: message || "Dekho ye photo aur batao kaisi lag rahi hai?" },
+                    { type: "image_url", image_url: { url: image } }
+                ]
+            });
+        } else {
+            messagesPayload.push({ role: "user", content: message });
+        }
+
         const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
             method: "POST",
             headers: {
@@ -146,19 +118,16 @@ app.post("/chat", async (req, res) => {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                model: "llama-3.1-8b-instant",
-                messages: [
-                    { role: "system", content: systemPrompt },
-                    ...conversation.slice(-6),
-                    { role: "user", content: userMessage }
-                ]
+                model: modelToUse,
+                messages: messagesPayload,
+                max_tokens: 250
             })
         });
 
         const data = await response.json();
-        const aiReply = data.choices?.[0]?.message?.content || "Network thoda nakhre dikha raha hai, ek baar phir se bhejo!";
-        
-        conversation.push({ role: "user", content: userMessage });
+        const aiReply = data.choices?.[0]?.message?.content || "Network thoda nakhre dikha raha hai, ek baar phir se bolo!";
+
+        conversation.push({ role: "user", content: message || "[Photo bheji]" });
         conversation.push({ role: "assistant", content: aiReply });
 
         res.json({ reply: aiReply });
@@ -172,4 +141,3 @@ app.post("/chat", async (req, res) => {
 app.listen(PORT, () => {
     console.log(`MYRA is live on port ${PORT}`);
 });
-
