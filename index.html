@@ -336,23 +336,21 @@
     let isVoiceEnabled = true;
     let isCallActive = false;
 
-    // Speech Recognition Setup
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     if (SpeechRecognition) {
         recognition = new SpeechRecognition();
-        recognition.lang = "hi-IN"; // Hindi + English dono samajhta hai
+        recognition.lang = "hi-IN";
         recognition.interimResults = false;
     }
 
-    // Voice On/Off Toggle
     function toggleVoice() {
         isVoiceEnabled = !isVoiceEnabled;
         document.getElementById("voiceToggleBtn").textContent = isVoiceEnabled ? "🔊" : "🔇";
         if (!isVoiceEnabled) window.speechSynthesis.cancel();
     }
 
-    // Text-to-Speech (MYRA ki aawaz)
+    // Natural Girl Voice Selection & Speaking
     function speakText(text, onEndCallback = null) {
         if (!isVoiceEnabled && !isCallActive) {
             if (onEndCallback) onEndCallback();
@@ -360,19 +358,29 @@
         }
         window.speechSynthesis.cancel();
 
-        // Emojis hata kar clean text bolna taaki aawaz natural lage
-        const cleanText = text.replace(/[\u{1F600}-\u{1F6FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}|\u{1F300}-\u{1F5FF}|\u{1F900}-\u{1F9FF}]/gu, '');
+        const cleanText = text
+            .replace(/[\u{1F600}-\u{1F6FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}|\u{1F300}-\u{1F5FF}|\u{1F900}-\u{1F9FF}]/gu, '')
+            .replace(/[*#_~`]/g, '')
+            .trim();
+
         const utterance = new SpeechSynthesisUtterance(cleanText);
         utterance.lang = "hi-IN";
-        utterance.pitch = 1.15; // Thodi soft/female tone ke liye
-        utterance.rate = 1.02;
+        utterance.pitch = 1.08;
+        utterance.rate = 0.98;
 
-        // Female Hindi/Indian voice dhoondhna
         const voices = window.speechSynthesis.getVoices();
-        const femaleVoice = voices.find(v => v.lang.includes("hi") && v.name.toLowerCase().includes("female")) 
-                         || voices.find(v => v.lang.includes("hi"))
-                         || voices.find(v => v.lang.includes("en-IN"));
-        if (femaleVoice) utterance.voice = femaleVoice;
+        
+        const preferredVoice = 
+            voices.find(v => v.name.includes("Swara")) ||
+            voices.find(v => v.name.includes("Neerja")) ||
+            voices.find(v => v.name.includes("Google हिन्दी")) ||
+            voices.find(v => v.lang === "hi-IN" && v.name.toLowerCase().includes("female")) ||
+            voices.find(v => v.lang === "hi-IN") ||
+            voices.find(v => v.lang === "en-IN");
+
+        if (preferredVoice) {
+            utterance.voice = preferredVoice;
+        }
 
         utterance.onstart = () => {
             if (isCallActive) {
@@ -391,7 +399,6 @@
         window.speechSynthesis.speak(utterance);
     }
 
-    // Photo Select & Compress
     function handleImageSelect(event) {
         const file = event.target.files[0];
         if (!file) return;
@@ -424,10 +431,9 @@
         previewBar.style.display = "none";
     }
 
-    // Chat Mic (Ek baar bolne ke liye)
     function startChatMic() {
         if (!recognition) {
-            alert("Tumhare browser mein mic support nahi hai, Chrome use karo!");
+            alert("Tumhare browser mein mic support nahi hai, Chrome ya Edge use karo!");
             return;
         }
         micBtn.classList.add("recording");
@@ -494,10 +500,9 @@
         if (e.key === "Enter") sendMessage();
     });
 
-    // ================= LIVE CALLING SYSTEM =================
     function startLiveCall() {
         if (!recognition) {
-            alert("Live call ke liye Chrome browser use karo!");
+            alert("Live call ke liye Chrome ya Edge browser use karo!");
             return;
         }
         isCallActive = true;
@@ -537,7 +542,7 @@
                 document.getElementById("callTranscript").textContent = `MYRA: "${reply}"`;
 
                 speakText(reply, () => {
-                    if (isCallActive) listenInCall(); // Jawab khatam hote hi phir sunegi
+                    if (isCallActive) listenInCall();
                 });
             } catch (err) {
                 document.getElementById("callStatus").textContent = "Network weak hai...";
@@ -559,7 +564,6 @@
         document.getElementById("callOverlay").style.display = "none";
     }
 
-    // Voices load hone ka wait
     window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 </script>
 
