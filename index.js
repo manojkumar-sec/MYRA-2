@@ -201,7 +201,7 @@ function directReply(message) {
         t === "hii myra" ||
         t === "hello myra"
     ) {
-        return "Hii Manoj! Kaise ho?";
+        return "Hii Manoj! Kaise ho?" ladki pataya ya ese hi single ghum rhe ho🤣🤣 ;
     }
 
     if (
@@ -218,7 +218,7 @@ function directReply(message) {
         t.includes("kya kr rahi ho") ||
         t.includes("what are you doing")
     ) {
-        return "Main tumse baat kar rahi hoon.";
+        return "Main tumse baat karne ke liye pagal ho gyi thi pata nhi kya karte rahte ho hamesa.";
     }
 
     if (
@@ -233,7 +233,7 @@ function directReply(message) {
             return `Tum ${memory.learning} seekh rahe ho.`;
         }
 
-        return "Abhi mujhe yaad nahi hai ki tum kya seekh rahe the.";
+        return "Abhi mujhe yaad nahi hai ki tum kya seekh rahe the.agar kuchh sikhna hai to batao baby mai hu na tumhare sath.";
     }
 
     if (
