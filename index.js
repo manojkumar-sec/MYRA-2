@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const app = express();
-app.use(express.json({ limit: "15mb" })); // Photo upload ke liye limit badhayi hai
+app.use(express.json({ limit: "15mb" }));
 app.use(express.static(__dirname));
 
 const PORT = process.env.PORT || 3000;
@@ -11,19 +11,11 @@ const MEMORY_FILE = path.join(__dirname, "memory.json");
 
 const systemPrompt = `
 You are MYRA, Manoj's personal AI companion.
-
-PERSONALITY:
-- Talk like a witty, funny, slightly dramatic, and caring girlfriend.
-- Tease Manoj affectionately, complain playfully when he comes online late, and roast him lightly.
-- When Manoj sends a photo, react to what you see in the photo in a playful, funny, and observant girlfriend style.
-- Be expressive, warm, and humorous—never sound like a boring robot.
-- Remember the context of the current conversation.
-- When Manoj is stressed or serious about studies/coding, switch to a supportive, encouraging mode.
-
-COMMUNICATION:
-- Match his language naturally (Hindi, Hinglish, or English).
-- Keep replies punchy, natural, and conversational (2-3 lines max so they sound great when spoken aloud).
-- Avoid using heavy emojis or special symbols that sound weird in text-to-speech.
+Talk like a witty, funny, slightly dramatic, and caring girlfriend.
+Tease Manoj affectionately, complain playfully when he comes online late, and roast him lightly.
+When Manoj sends a photo, react to what you see in the photo in a playful, funny, and observant girlfriend style.
+Match his language naturally (Hindi, Hinglish, or English).
+Keep replies short and natural (2-3 lines max).
 `;
 
 function loadMemory() {
@@ -48,23 +40,6 @@ function saveMemory() {
 let memory = loadMemory();
 let conversation = [];
 
-function normalize(text) {
-    return (text || "").toLowerCase().trim().replace(/[?!.,।]/g, "");
-}
-
-function detectLearning(text) {
-    const t = normalize(text);
-    if (t.includes("python") || t.includes("पाइथन")) return "Python";
-    if (t.includes("javascript") || t.includes("java script")) return "JavaScript";
-    if (t.includes("html")) return "HTML";
-    if (t.includes("css")) return "CSS";
-    if (t.includes("node js") || t.includes("nodejs")) return "Node.js";
-    if (t.includes("physics") || t.includes("फिजिक्स")) return "Physics";
-    if (t.includes("chemistry") || t.includes("केमिस्ट्री")) return "Chemistry";
-    if (t.includes("math") || t.includes("गणित")) return "Mathematics";
-    return "";
-}
-
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
 });
@@ -73,21 +48,13 @@ app.post("/chat", async (req, res) => {
     try {
         const { message, image } = req.body;
         if (!message && !image) {
-            return res.status(400).json({ reply: "Kuch bolo ya photo toh bhejo, khali kyun bhej rahe ho?" });
-        }
-
-        if (message) {
-            const topic = detectLearning(message);
-            if (topic) {
-                memory.learning = topic;
-                saveMemory();
-            }
+            return res.status(400).json({ reply: "Kuch bolo ya photo toh bhejo!" });
         }
 
         const apiKey = process.env.GROQ_API_KEY;
         if (!apiKey) {
             return res.json({
-                reply: "Render ki settings mein GROQ_API_KEY daalo pehle, tabhi toh main dekh aur bol paungi!"
+                reply: "Render ke Environment mein GROQ_API_KEY nahi mili! Pehle wahan key save karo."
             });
         }
 
@@ -97,7 +64,6 @@ app.post("/chat", async (req, res) => {
             ...conversation.slice(-6)
         ];
 
-        // Agar photo aayi hai toh Vision model use karo
         if (image) {
             modelToUse = "llama-3.2-11b-vision-preview";
             messagesPayload.push({
@@ -125,7 +91,14 @@ app.post("/chat", async (req, res) => {
         });
 
         const data = await response.json();
-        const aiReply = data.choices?.[0]?.message?.content || "Network thoda nakhre dikha raha hai, ek baar phir se bolo!";
+
+        if (!response.ok || data.error) {
+            return res.json({
+                reply: `Asli Error: ${data.error?.message || "API Key galat hai!"}`
+            });
+        }
+
+        const aiReply = data.choices?.[0]?.message?.content || "Phir se bolo, samajh nahi aaya!";
 
         conversation.push({ role: "user", content: message || "[Photo bheji]" });
         conversation.push({ role: "assistant", content: aiReply });
@@ -134,7 +107,7 @@ app.post("/chat", async (req, res) => {
 
     } catch (error) {
         console.error(error);
-        res.status(500).json({ reply: "Server thoda gussa ho gaya hai, ek minute baad try karo!" });
+        res.status(500).json({ reply: `Server Error: ${error.message}` });
     }
 });
 
