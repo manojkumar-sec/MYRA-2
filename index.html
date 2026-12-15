@@ -337,7 +337,6 @@
     let isCallActive = false;
     let currentAudio = null;
 
-    // Speech Recognition Setup
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     if (SpeechRecognition) {
@@ -346,7 +345,6 @@
         recognition.interimResults = false;
     }
 
-    // Voice On/Off Toggle
     function toggleVoice() {
         isVoiceEnabled = !isVoiceEnabled;
         document.getElementById("voiceToggleBtn").textContent = isVoiceEnabled ? "🔊" : "🔇";
@@ -356,7 +354,7 @@
         }
     }
 
-    // Sweet Natural Girl Voice via Backend MP3 Audio (Works directly in Chrome!)
+    // Fast & Sweet Girl Voice (Bina ruke natural flow mein)
     async function speakText(text, onEndCallback = null) {
         if (!isVoiceEnabled && !isCallActive) {
             if (onEndCallback) onEndCallback();
@@ -368,9 +366,11 @@
             currentAudio = null;
         }
 
+        // Emojis, quotes aur symbols hatana taaki beech mein ruke nahi
         const cleanText = text
             .replace(/[\u{1F600}-\u{1F6FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}|\u{1F300}-\u{1F5FF}|\u{1F900}-\u{1F9FF}]/gu, '')
-            .replace(/[*#_~`]/g, '')
+            .replace(/[*#_~`"“”'‘’()]/g, '')
+            .replace(/\s+/g, ' ')
             .trim();
 
         if (!cleanText) {
@@ -378,7 +378,7 @@
             return;
         }
 
-        const chunks = cleanText.match(/.{1,180}(\s|$)/g) || [cleanText];
+        const chunks = cleanText.match(/.{1,190}(\s|$)/g) || [cleanText];
 
         if (isCallActive) {
             document.getElementById("callStatus").textContent = "MYRA bol rahi hai...";
@@ -393,7 +393,7 @@
             await new Promise((resolve) => {
                 const audio = new Audio(`/tts?text=${encodeURIComponent(part)}`);
                 currentAudio = audio;
-                audio.playbackRate = 1.06; // Sweet, lively female tone ke liye
+                audio.playbackRate = 1.25; // Fast aur natural bolne ki speed
                 audio.onended = resolve;
                 audio.onerror = resolve;
                 audio.play().catch(resolve);
@@ -406,7 +406,6 @@
         if (onEndCallback) onEndCallback();
     }
 
-    // Photo Select & Compress
     function handleImageSelect(event) {
         const file = event.target.files[0];
         if (!file) return;
@@ -439,7 +438,6 @@
         previewBar.style.display = "none";
     }
 
-    // Chat Mic
     function startChatMic() {
         if (!recognition) {
             alert("Tumhare browser mein mic support nahi hai, Chrome use karo!");
@@ -509,7 +507,6 @@
         if (e.key === "Enter") sendMessage();
     });
 
-    // ================= LIVE CALLING SYSTEM =================
     function startLiveCall() {
         if (!recognition) {
             alert("Live call ke liye Chrome browser use karo!");
