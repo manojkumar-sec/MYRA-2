@@ -367,7 +367,7 @@
   .orb-speaking .aurora-halo {
     animation: spinAurora 2s linear infinite;
     opacity: 0.95;
-    transform: scale(1.2);
+    transform: scale(1.15);
   }
 
   /* 3D Orbital Rings */
@@ -599,7 +599,7 @@
     }
 
     currentAudio = new Audio(`/tts?text=${encodeURIComponent(cleanText)}`);
-    currentAudio.playbackRate = 1.15;
+    currentAudio.playbackRate = 1.25;
 
     currentAudio.onplay = () => {
       orbWrapper.classList.add("orb-speaking");
