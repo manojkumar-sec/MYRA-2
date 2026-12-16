@@ -29,6 +29,8 @@ HOW YOU TALK (STRICT RULES):
 `;
 
 let conversations = {};
+let cachedTextModels = [];
+let cachedVisionModel = null;
 
 const nakhreFallbacks = [
     "Hmph! Zyada bakwas mat karo, main tumse baat hi nahi kar rahi! 😤",
@@ -36,6 +38,42 @@ const nakhreFallbacks = [
     "Dekho kaise bigadte ja rahe ho tum, sudhar jao warna pitoge! 😒",
     "Nawab sahab ke nakhre toh dekho, jaao main nahi bol rahi ab! 💅"
 ];
+
+// Groq se live chalu models ki list nikalne ke liye
+async function fetchLiveModels(apiKey) {
+    if (cachedTextModels.length > 0) {
+        return { textModels: cachedTextModels, visionModel: cachedVisionModel };
+    }
+    try {
+        const res = await fetch("https://api.groq.com/openai/v1/models", {
+            headers: { "Authorization": `Bearer ${apiKey}` }
+        });
+        const data = await res.json();
+        const allIds = (data.data || []).map(m => m.id);
+
+        // Sirf chat models filter karna (audio/tts/guard hatakar)
+        const chatModels = allIds.filter(id =>
+            !id.includes("whisper") &&
+            !id.includes("tts") &&
+            !id.includes("guard") &&
+            !id.includes("orpheus") &&
+            !id.includes("allam") &&
+            !id.includes("embed")
+        );
+
+        // Best models ko aage rakhna
+        const preferred = chatModels.filter(id =>
+            id.includes("llama") || id.includes("qwen") || id.includes("gemma") || id.includes("mistral") || id.includes("gpt")
+        );
+
+        cachedTextModels = preferred.length > 0 ? preferred : chatModels;
+        cachedVisionModel = chatModels.find(id => id.includes("vision") || id.includes("scout") || id.includes("maverick")) || cachedTextModels[0];
+
+        return { textModels: cachedTextModels, visionModel: cachedVisionModel };
+    } catch (e) {
+        return { textModels: ["llama-3.3-70b-versatile"], visionModel: "llama-3.3-70b-versatile" };
+    }
+}
 
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
@@ -121,16 +159,32 @@ app.post("/chat", async (req, res) => {
             messagesPayload.push({ role: "user", content: message });
         }
 
-        const primaryModel = image ? "meta-llama/llama-4-scout-17b-16e-instruct" : "llama-3.3-70b-versatile";
-        let result = await callGroq(apiKey, primaryModel, messagesPayload);
+        const { textModels, visionModel } = await fetchLiveModels(apiKey);
+        let rawReply = null;
+        let lastError = "No active model found";
 
-        if ((!result.ok || result.data?.error) && !image) {
-            result = await callGroq(apiKey, "llama-3.1-8b-instant", messagesPayload);
+        if (image && visionModel) {
+            const resVision = await callGroq(apiKey, visionModel, messagesPayload);
+            rawReply = resVision.data?.choices?.[0]?.message?.content?.trim();
+            if (!rawReply) lastError = resVision.data?.error?.message || `Status ${resVision.status}`;
+        } else {
+            // Available models ko ek-ek karke try karega jab tak jawab na mil jaye
+            for (const modelId of textModels.slice(0, 4)) {
+                const result = await callGroq(apiKey, modelId, messagesPayload);
+                const replyText = result.data?.choices?.[0]?.message?.content?.trim();
+                if (result.ok && replyText) {
+                    rawReply = replyText;
+                    break;
+                }
+                lastError = result.data?.error?.message || `Status ${result.status}`;
+            }
         }
 
-        const rawReply = result.data?.choices?.[0]?.message?.content?.trim();
-        const errCode = result.data?.error?.message || `Status ${result.status}`;
-        const aiReply = rawReply || `${nakhreFallbacks[Math.floor(Math.random() * nakhreFallbacks.length)]} (${errCode})`;
+        if (!rawReply) {
+            cachedTextModels = []; // Agli baar fresh list fetch karega
+        }
+
+        const aiReply = rawReply || `${nakhreFallbacks[Math.floor(Math.random() * nakhreFallbacks.length)]} (${lastError})`;
 
         userHistory.push({ role: "user", content: String(message || "Photo bheji hai") });
         userHistory.push({ role: "assistant", content: String(aiReply) });
