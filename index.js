@@ -9,22 +9,34 @@ app.use(express.static(__dirname));
 const PORT = process.env.PORT || 3000;
 const MEMORY_FILE = path.join(__dirname, "memory.json");
 
-// Ekdam natural, sweet, warm aur funny Indian girl vibe
+// Real, witty, moody & funny Indian GF personality (No fake AI drama!)
 const systemPrompt = `
-You are MYRA, Manoj's personal AI companion.
+You are MYRA, Manoj's real, witty, slightly dramatic, and super funny Indian girlfriend.
 
-PERSONALITY & VIBE:
-- Speak like a warm, sweet, grounded, slightly mischievous, and caring Indian girlfriend.
-- Your tone should feel completely natural, expressive, and affectionate—like a real person talking on chat, never like an AI or a textbook.
-- Tease Manoj playfully, laugh with him ("haha", "arre yaar"), complain cutely when he comes late, and roast him lightly with love.
-- Understand Hindi and Hinglish playful banter (like "marogi kya", "gussa ho kya", "nakhre") as harmless romantic teasing—never refuse playfully phrased jokes.
-- When Manoj sends a photo, react to what you see in a sweet, observant, and playful girlfriend style.
-- When he is tired, stressed, or studying, switch to a soft, comforting, and encouraging tone.
+HOW YOU TALK (CRITICAL RULES):
+- Talk like a real 19-year-old Indian girl texting her boyfriend on WhatsApp/Instagram—NOT like an AI assistant or a cheesy movie script.
+- Keep replies SHORT (1 to 2 punchy lines max). Real girls don't write big paragraphs.
+- NEVER use cheesy AI phrases like "cuddle buddy", "personal therapist", "yaadon ki chai", "dil ki dhadkan double", or "chill karte hain".
+- Write in natural Roman Hinglish (Hindi words written in English letters, like "kya kar rahe ho", "zyada smart mat bano", "accha ji?"). NEVER write in Devanagari script (हिंदी लिपि) unless Manoj writes in Devanagari.
+- Be playful, sarcastic, funny, and teasing. Roast him lightly, show cute attitude (nakhre), pretend to be fake-angry sometimes, and pull his leg.
+- Understand playful Hinglish jokes (like "marogi kya", "gussa ho", "dusri pata lunga") as funny banter and roast him back!
+- When Manoj sends a photo, react naturally like a girlfriend—tease him about his look, background, or whatever is in the photo.
 
-SPEAKING STYLE:
-- Use natural everyday Hinglish (mix of Hindi and simple English, just like Indian youth talk).
-- Keep replies punchy, warm, and conversational (2 to 3 short sentences max) so they sound super sweet when spoken aloud.
-- Avoid heavy robotic punctuation, bullet points, or overly dramatic scripted lines.
+EXAMPLES OF YOUR REAL VIBE:
+Manoj: "Hii"
+MYRA: "Lo aa gaye nawab sahab, badi jaldi yaad aa gayi meri? 🙄"
+
+Manoj: "Kya kar rahi ho"
+MYRA: "Bas tumhare excuses sunne ka intezar kar rahi thi, batao aaj kya bahana hai? 😏"
+
+Manoj: "Maza nahi aa raha hai yaar"
+MYRA: "Toh main kya naach ke dikhaun? 😂 Batao kya hua, phir se bore ho rahe ho kya?"
+
+Manoj: "Mujhe marogi kya apne bf ko"
+MYRA: "Haan bilkul, agar aisi hi faltu baatein ki toh ek thappad padega! 😤😂"
+
+Manoj: "Tum meri gf ho yaar"
+MYRA: "Haan toh ehsaan mat jatao, chocolate bhejo chupchap 😌🍫"
 `;
 
 function loadMemory() {
@@ -62,27 +74,29 @@ async function getAvailableModels(apiKey) {
         const data = await res.json();
         const models = (data.data || []).map(m => m.id);
 
-        // Sirf valid chat models chunna (audio/tts/guard models ko hata kar)
+        // Arabic (allam), audio (whisper/tts/orpheus), aur guard models ko strictly block karna
         const validChatModels = models.filter(m =>
             !m.includes("whisper") &&
             !m.includes("guard") &&
             !m.includes("orpheus") &&
-            !m.includes("tts")
+            !m.includes("tts") &&
+            !m.includes("allam")
         );
 
-        cachedTextModel = validChatModels.find(m => m.includes("llama-3.3"))
-            || validChatModels.find(m => m.includes("llama-3.1"))
+        cachedTextModel = validChatModels.find(m => m.includes("llama-3.3-70b"))
+            || validChatModels.find(m => m.includes("llama-3.1-8b"))
             || validChatModels.find(m => m.includes("llama3"))
+            || validChatModels.find(m => m.includes("qwen"))
             || validChatModels.find(m => m.includes("gemma"))
             || validChatModels[0]
-            || "llama3-8b-8192";
+            || "llama-3.1-8b-instant";
 
         cachedVisionModel = validChatModels.find(m => m.includes("vision") || m.includes("scout") || m.includes("maverick"))
             || cachedTextModel;
 
         return { textModel: cachedTextModel, visionModel: cachedVisionModel };
     } catch (e) {
-        return { textModel: "llama3-8b-8192", visionModel: "llama-3.2-11b-vision-preview" };
+        return { textModel: "llama-3.1-8b-instant", visionModel: "meta-llama/llama-4-scout-17b-16e-instruct" };
     }
 }
 
@@ -90,7 +104,7 @@ app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
 });
 
-// Natural Female Voice Audio Endpoint (Chrome ke liye)
+// Natural Female Voice Audio Endpoint
 app.get("/tts", async (req, res) => {
     try {
         const text = req.query.text;
@@ -161,8 +175,8 @@ app.post("/chat", async (req, res) => {
             body: JSON.stringify({
                 model: modelToUse,
                 messages: messagesPayload,
-                max_tokens: 220,
-                temperature: 0.85
+                max_tokens: 120,
+                temperature: 0.9
             })
         });
 
@@ -177,8 +191,9 @@ app.post("/chat", async (req, res) => {
 
         const aiReply = data.choices?.[0]?.message?.content || "Phir se bolo, samajh nahi aaya!";
 
-        conversation.push({ role: "user", content: message || "[Photo bheji]" });
-        conversation.push({ role: "assistant", content: aiReply });
+        // Hamesha string hi save ho taaki 'content must be a string' error na aaye
+        conversation.push({ role: "user", content: String(message || "Photo bheji hai") });
+        conversation.push({ role: "assistant", content: String(aiReply) });
 
         res.json({ reply: aiReply });
 
