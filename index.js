@@ -30,7 +30,6 @@ HOW YOU TALK (STRICT RULES):
 
 let conversations = {};
 
-// Jab kabhi dono models busy hon toh nakhre wala backup reply
 const nakhreFallbacks = [
     "Hmph! Zyada bakwas mat karo, main tumse baat hi nahi kar rahi! 😤",
     "Accha ji? Itni himmat! Pehle sorry bolo warna block kar dungi! 🙄",
@@ -84,7 +83,7 @@ async function callGroq(apiKey, model, messagesPayload) {
         })
     });
     const data = await response.json();
-    return { ok: response.ok, data };
+    return { ok: response.ok, status: response.status, data };
 }
 
 app.post("/chat", async (req, res) => {
@@ -125,13 +124,13 @@ app.post("/chat", async (req, res) => {
         const primaryModel = image ? "meta-llama/llama-4-scout-17b-16e-instruct" : "llama-3.3-70b-versatile";
         let result = await callGroq(apiKey, primaryModel, messagesPayload);
 
-        // Agar 70B busy ya block ho toh turant fast 8B model try karega
         if ((!result.ok || result.data?.error) && !image) {
             result = await callGroq(apiKey, "llama-3.1-8b-instant", messagesPayload);
         }
 
         const rawReply = result.data?.choices?.[0]?.message?.content?.trim();
-        const aiReply = rawReply || nakhreFallbacks[Math.floor(Math.random() * nakhreFallbacks.length)];
+        const errCode = result.data?.error?.message || `Status ${result.status}`;
+        const aiReply = rawReply || `${nakhreFallbacks[Math.floor(Math.random() * nakhreFallbacks.length)]} (${errCode})`;
 
         userHistory.push({ role: "user", content: String(message || "Photo bheji hai") });
         userHistory.push({ role: "assistant", content: String(aiReply) });
@@ -145,7 +144,7 @@ app.post("/chat", async (req, res) => {
     } catch (error) {
         console.error(error);
         const randomNakhre = nakhreFallbacks[Math.floor(Math.random() * nakhreFallbacks.length)];
-        res.json({ reply: randomNakhre });
+        res.json({ reply: `${randomNakhre} (${error.message})` });
     }
 });
 
