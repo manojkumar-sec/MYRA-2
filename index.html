@@ -502,7 +502,6 @@
   </div>
 
 <script>
-  // Har phone ka alag Session ID (taaki dost aur tumhari chat mix na ho)
   let mySessionId = localStorage.getItem("myra_session_id");
   if (!mySessionId) {
     mySessionId = "user_" + Math.random().toString(36).substring(2, 10);
@@ -541,7 +540,6 @@
     }
   });
 
-  // Image Attachment Logic
   attachBtn.addEventListener("click", () => imageInput.click());
 
   imageInput.addEventListener("change", (e) => {
@@ -580,14 +578,13 @@
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  // TTS Audio Playback + 3D Orb Speaking Animation
+  // TTS Audio Playback + Sweet Voice Pitch + 3D Orb Speaking Animation
   function speakText(text, onDoneCallback = null) {
     if (!voiceEnabled && !isLiveCall) {
       if (onDoneCallback) onDoneCallback();
       return;
     }
 
-    // Emojis hata kar clean text TTS ko bhejna
     const cleanText = text.replace(/[\u{1F600}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F300}-\u{1F5FF}\u{1F900}-\u{1F9FF}]/gu, "").trim();
     if (!cleanText) {
       if (onDoneCallback) onDoneCallback();
@@ -599,7 +596,8 @@
     }
 
     currentAudio = new Audio(`/tts?text=${encodeURIComponent(cleanText)}`);
-    currentAudio.playbackRate = 1.25;
+    currentAudio.preservesPitch = false;
+    currentAudio.playbackRate = 1.15;
 
     currentAudio.onplay = () => {
       orbWrapper.classList.add("orb-speaking");
