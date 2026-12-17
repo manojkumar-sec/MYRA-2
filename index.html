@@ -25,7 +25,7 @@
   .name-box h2 { font-size: 17px; font-weight: 700; }
   .name-box span { font-size: 12px; color: #38bdf8; display: block; }
   .header-actions { display: flex; gap: 8px; }
-  .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.08); color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.25s; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.08); color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.25s; }
   .icon-btn:active { transform: scale(0.92); }
   .call-btn { background: linear-gradient(135deg, #10b981, #059669); border: none; box-shadow: 0 0 14px rgba(16, 185, 129, 0.45); }
   .wake-on { background: linear-gradient(135deg, #06b6d4, #3b82f6) !important; box-shadow: 0 0 14px rgba(6, 182, 212, 0.65); }
@@ -45,13 +45,29 @@
   #user-input { flex: 1; padding: 11px 16px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(30, 41, 59, 0.7); color: white; font-size: 15px; outline: none; }
   #user-input::placeholder { color: #94a3b8; }
   .send-btn { padding: 11px 18px; border-radius: 24px; border: none; background: linear-gradient(135deg, #ec4899, #8b5cf6); color: white; font-weight: 600; font-size: 14px; cursor: pointer; }
-  .mic-active { background: #ef4444 !important; animation: pulseMic 1s infinite; }
-  @keyframes pulseMic { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } }
 
-  #live-call-overlay { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 45px 20px 40px; background: radial-gradient(circle at center, #111827 0%, #030408 100%); }
+  /* Advanced SVG Mic Button */
+  #mic-btn {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(236, 72, 153, 0.25));
+    border: 1px solid rgba(236, 72, 153, 0.45);
+    color: #f472b6;
+  }
+  .mic-active {
+    background: linear-gradient(135deg, #ef4444, #ec4899) !important;
+    border-color: #fda4af !important;
+    color: #fff !important;
+    animation: pulseMic 1s infinite;
+  }
+  @keyframes pulseMic {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+    50% { box-shadow: 0 0 0 11px rgba(239, 68, 68, 0); }
+  }
+
+  /* Live Call Overlay */
+  #live-call-overlay { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 50px 20px 45px; background: radial-gradient(circle at center, #111827 0%, #030408 100%); }
   .call-top-info { text-align: center; }
-  .call-top-info h2 { font-size: 24px; background: linear-gradient(90deg, #f472b6, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  #call-status { margin-top: 8px; font-size: 14px; color: #94a3b8; }
+  .call-top-info h2 { font-size: 26px; background: linear-gradient(90deg, #f472b6, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  #call-status { margin-top: 8px; font-size: 14px; color: #38bdf8; letter-spacing: 0.3px; }
 
   .orb-wrapper { position: relative; width: 230px; height: 230px; display: flex; align-items: center; justify-content: center; perspective: 800px; }
   .aurora-halo { position: absolute; width: 250px; height: 250px; border-radius: 50%; background: conic-gradient(from 0deg, #ec4899, #8b5cf6, #06b6d4, #10b981, #ec4899); filter: blur(28px); opacity: 0.65; animation: spinAurora 6s linear infinite; }
@@ -65,12 +81,11 @@
   @keyframes orbSpeak { 0% { transform: scale(0.98); } 100% { transform: scale(1.14); } }
   @keyframes tiltRing { 0% { transform: rotateX(68deg) rotateY(15deg) rotateZ(0deg); } 100% { transform: rotateX(68deg) rotateY(15deg) rotateZ(360deg); } }
 
-  #call-subtitle { min-height: 48px; max-width: 88%; text-align: center; font-size: 15px; color: #e2e8f0; background: rgba(255,255,255,0.06); padding: 10px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08); }
+  #call-subtitle { min-height: 50px; max-width: 88%; text-align: center; font-size: 15px; color: #e2e8f0; background: rgba(255,255,255,0.06); padding: 12px 18px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); }
 
-  .call-controls { display: flex; align-items: center; gap: 22px; }
-  .send-now-btn { padding: 14px 24px; border-radius: 30px; border: none; background: linear-gradient(135deg, #10b981, #06b6d4); color: white; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 0 20px rgba(16, 185, 129, 0.55); transition: 0.2s; }
-  .send-now-btn:active { transform: scale(0.94); }
-  .end-call-btn { width: 64px; height: 64px; border-radius: 50%; border: none; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; font-size: 24px; cursor: pointer; box-shadow: 0 0 25px rgba(239,68,68,0.65); }
+  .call-controls { display: flex; align-items: center; justify-content: center; gap: 24px; }
+  .end-call-btn { width: 68px; height: 68px; border-radius: 50%; border: none; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; font-size: 26px; cursor: pointer; box-shadow: 0 0 28px rgba(239,68,68,0.65); transition: 0.2s; }
+  .end-call-btn:active { transform: scale(0.92); }
 </style>
 </head>
 <body>
@@ -109,7 +124,13 @@
   <div class="input-area">
     <input type="file" id="image-input" accept="image/*" style="display: none;">
     <button id="attach-btn" class="icon-btn" title="Photo bhejo">📷</button>
-    <button id="mic-btn" class="icon-btn" title="Bol kar likho">🎤</button>
+    <button id="mic-btn" class="icon-btn" title="Bol kar bhejo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="22"/>
+      </svg>
+    </button>
     <input type="text" id="user-input" placeholder="Kuch likho ya bolo..." autocomplete="off">
     <button id="send-btn" class="send-btn">Send</button>
   </div>
@@ -126,16 +147,16 @@
     </div>
     <div id="call-subtitle">Bolo, main sun rahi hoon...</div>
     <div class="call-controls">
-      <button id="call-send-now-btn" class="send-now-btn">Send Now ➤</button>
       <button id="end-call-btn" class="end-call-btn" title="Call cut karo">📵</button>
     </div>
   </div>
 
 <script>
-  let mySessionId = localStorage.getItem("myra_session_id");
+  // ===== SESSION STORAGE: Tab band karte hi password + baatein dono reset! =====
+  let mySessionId = sessionStorage.getItem("myra_session_id");
   if (!mySessionId) {
     mySessionId = "user_" + Math.random().toString(36).substring(2, 10);
-    localStorage.setItem("myra_session_id", mySessionId);
+    sessionStorage.setItem("myra_session_id", mySessionId);
   }
 
   const chatBox = document.getElementById("chat-box");
@@ -153,7 +174,6 @@
 
   const startCallBtn = document.getElementById("start-call-btn");
   const endCallBtn = document.getElementById("end-call-btn");
-  const callSendNowBtn = document.getElementById("call-send-now-btn");
   const liveCallOverlay = document.getElementById("live-call-overlay");
   const callStatus = document.getElementById("call-status");
   const callSubtitle = document.getElementById("call-subtitle");
@@ -164,12 +184,18 @@
   let isLiveCall = false;
   let wakeMode = false;
   let isMicButtonActive = false;
+  let isAiSpeaking = false;
+  let isWaitingReply = false;
   let currentAudio = null;
 
   speakerToggle.addEventListener("click", () => {
     voiceEnabled = !voiceEnabled;
     speakerToggle.textContent = voiceEnabled ? "🔊" : "🔇";
-    if (!voiceEnabled && currentAudio) currentAudio.pause();
+    if (!voiceEnabled && currentAudio) {
+      currentAudio.pause();
+      isAiSpeaking = false;
+      orbWrapper.classList.remove("orb-speaking");
+    }
   });
 
   // ===== DIRECT ANDROID APP INTENTS =====
@@ -185,7 +211,6 @@
       } else if (action.type === "spotify") {
         window.location.href = `intent://search/${q}#Intent;package=com.spotify.music;scheme=spotify;end`;
       } else if (action.type === "freefire") {
-        // Free Fire India package
         window.location.href = `intent:#Intent;package=com.garena.game.ffi;end`;
       } else if (action.type === "facebook") {
         window.location.href = `intent://facebook.com/#Intent;package=com.facebook.katana;scheme=https;end`;
@@ -237,6 +262,18 @@
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
+  function stopListeningSafe() {
+    clearTimeout(silenceTimer);
+    if (recognition) {
+      try { recognition.abort(); } catch (e) {}
+    }
+  }
+
+  function startListening() {
+    if (!recognition || isAiSpeaking || isWaitingReply) return;
+    try { recognition.start(); } catch (e) {}
+  }
+
   function speakText(text, onDoneCallback = null) {
     if (!voiceEnabled && !isLiveCall) {
       if (onDoneCallback) onDoneCallback();
@@ -245,27 +282,33 @@
     const cleanText = text.replace(/[\u{1F600}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F300}-\u{1F5FF}\u{1F900}-\u{1F9FF}]/gu, "").trim();
     if (!cleanText) { if (onDoneCallback) onDoneCallback(); return; }
 
+    // MYRA bolne se pehle MIC poori tarah band (Self-Echo Fix!)
+    isAiSpeaking = true;
+    stopListeningSafe();
+    finalTranscriptBuffer = "";
+    latestSpokenText = "";
+
     if (currentAudio) currentAudio.pause();
     currentAudio = new Audio(`/tts?text=${encodeURIComponent(cleanText)}`);
     currentAudio.preservesPitch = false;
     currentAudio.playbackRate = 1.15;
 
+    const finishSpeaking = () => {
+      orbWrapper.classList.remove("orb-speaking");
+      // 600ms delay taaki speaker ki aakhiri goonj mic na pakde
+      setTimeout(() => {
+        isAiSpeaking = false;
+        if (onDoneCallback) onDoneCallback();
+      }, 600);
+    };
+
     currentAudio.onplay = () => {
       orbWrapper.classList.add("orb-speaking");
       if (isLiveCall) callStatus.textContent = "MYRA bol rahi hai...";
     };
-    currentAudio.onended = () => {
-      orbWrapper.classList.remove("orb-speaking");
-      if (onDoneCallback) onDoneCallback();
-    };
-    currentAudio.onerror = () => {
-      orbWrapper.classList.remove("orb-speaking");
-      if (onDoneCallback) onDoneCallback();
-    };
-    currentAudio.play().catch(() => {
-      orbWrapper.classList.remove("orb-speaking");
-      if (onDoneCallback) onDoneCallback();
-    });
+    currentAudio.onended = finishSpeaking;
+    currentAudio.onerror = finishSpeaking;
+    currentAudio.play().catch(finishSpeaking);
   }
 
   async function sendMessage(overrideText = null) {
@@ -279,6 +322,8 @@
     imageInput.value = "";
     imagePreviewBox.style.display = "none";
 
+    isWaitingReply = true;
+    stopListeningSafe();
     if (isLiveCall) callStatus.textContent = "MYRA soch rahi hai...";
 
     try {
@@ -289,6 +334,7 @@
       });
 
       const data = await res.json();
+      isWaitingReply = false;
       const reply = data.reply || "Dobara bolo, suna nahi!";
       appendMessage(reply, false);
 
@@ -296,11 +342,17 @@
 
       if (isLiveCall) {
         callSubtitle.textContent = reply;
-        speakText(reply, () => { if (isLiveCall) startListening(); });
+        speakText(reply, () => {
+          if (isLiveCall) {
+            callStatus.textContent = "Bolo, main sun rahi hoon...";
+            startListening();
+          }
+        });
       } else {
         speakText(reply, () => { if (wakeMode) startListening(); });
       }
     } catch (err) {
+      isWaitingReply = false;
       appendMessage("Network error aa gaya yaar!", false);
       if (isLiveCall || wakeMode) setTimeout(startListening, 1500);
     }
@@ -314,15 +366,20 @@
 
   function flushAndSendSpoken() {
     clearTimeout(silenceTimer);
+    if (isAiSpeaking || isWaitingReply) return;
+
     const textToSend = (latestSpokenText || finalTranscriptBuffer).trim();
     finalTranscriptBuffer = "";
     latestSpokenText = "";
 
-    try { if (recognition) recognition.stop(); } catch (e) {}
+    stopListeningSafe();
     micBtn.classList.remove("mic-active");
     isMicButtonActive = false;
 
-    if (!textToSend) return;
+    if (!textToSend) {
+      if (isLiveCall || wakeMode) setTimeout(startListening, 300);
+      return;
+    }
 
     if (isLiveCall) {
       sendMessage(textToSend);
@@ -347,6 +404,9 @@
     recognition.maxAlternatives = 1;
 
     recognition.onresult = (event) => {
+      // Agar MYRA khud bol rahi hai toh mic ka data ignore karo!
+      if (isAiSpeaking || isWaitingReply) return;
+
       clearTimeout(silenceTimer);
       let interimTranscript = "";
 
@@ -364,37 +424,32 @@
 
       if (isLiveCall) {
         callSubtitle.textContent = `"${latestSpokenText}"`;
-      } else if (!wakeMode) {
+        // Live call mein 1.8 second chup hote hi apne aap chala jayega!
+        silenceTimer = setTimeout(flushAndSendSpoken, 1800);
+      } else if (wakeMode) {
+        silenceTimer = setTimeout(flushAndSendSpoken, 1800);
+      } else {
         userInput.value = latestSpokenText;
+        // Normal chat mein 15 second ka time, ya turant Send / Mic dabao
+        silenceTimer = setTimeout(flushAndSendSpoken, 15000);
       }
-
-      silenceTimer = setTimeout(() => {
-        flushAndSendSpoken();
-      }, 15000);
     };
 
     recognition.onerror = () => {
       clearTimeout(silenceTimer);
-      micBtn.classList.remove("mic-active");
-      if (isLiveCall || wakeMode || isMicButtonActive) {
+      if (!isMicButtonActive) micBtn.classList.remove("mic-active");
+      if ((isLiveCall || wakeMode || isMicButtonActive) && !isAiSpeaking && !isWaitingReply) {
         setTimeout(startListening, 600);
       }
     };
 
     recognition.onend = () => {
-      if (isLiveCall || wakeMode || isMicButtonActive) {
-        if (!currentAudio || currentAudio.paused) {
-          setTimeout(startListening, 250);
-        }
-      } else {
+      if ((isLiveCall || wakeMode || isMicButtonActive) && !isAiSpeaking && !isWaitingReply) {
+        setTimeout(startListening, 250);
+      } else if (!isMicButtonActive) {
         micBtn.classList.remove("mic-active");
       }
     };
-  }
-
-  function startListening() {
-    if (!recognition) return;
-    try { recognition.start(); } catch (e) {}
   }
 
   sendBtn.addEventListener("click", () => {
@@ -405,10 +460,6 @@
     }
   });
   userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMessage(); });
-
-  callSendNowBtn.addEventListener("click", () => {
-    flushAndSendSpoken();
-  });
 
   micBtn.addEventListener("click", () => {
     if (!recognition) return alert("Browser mein voice mic support nahi hai.");
@@ -429,28 +480,33 @@
     if (wakeMode) {
       startListening();
     } else {
-      clearTimeout(silenceTimer);
-      try { recognition.stop(); } catch (e) {}
+      stopListeningSafe();
     }
   });
 
   startCallBtn.addEventListener("click", () => {
     isLiveCall = true;
     liveCallOverlay.style.display = "flex";
-    callSubtitle.textContent = "Bolo, main sun rahi hoon...";
-    speakText("Haan bolo, kya hua?", () => { if (isLiveCall) startListening(); });
+    callSubtitle.textContent = "Connecting...";
+    speakText("Haan bolo, kya hua?", () => {
+      if (isLiveCall) {
+        callStatus.textContent = "Bolo, main sun rahi hoon...";
+        startListening();
+      }
+    });
   });
 
   endCallBtn.addEventListener("click", () => {
     isLiveCall = false;
     isMicButtonActive = false;
-    clearTimeout(silenceTimer);
+    isAiSpeaking = false;
+    isWaitingReply = false;
     finalTranscriptBuffer = "";
     latestSpokenText = "";
+    stopListeningSafe();
     liveCallOverlay.style.display = "none";
     orbWrapper.classList.remove("orb-speaking");
     if (currentAudio) currentAudio.pause();
-    if (recognition) { try { recognition.stop(); } catch (e) {} }
   });
 </script>
 </body>
