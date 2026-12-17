@@ -48,7 +48,7 @@
   .mic-active { background: #ef4444 !important; animation: pulseMic 1s infinite; }
   @keyframes pulseMic { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } }
 
-  #live-call-overlay { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 45px 20px 50px; background: radial-gradient(circle at center, #111827 0%, #030408 100%); }
+  #live-call-overlay { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 45px 20px 40px; background: radial-gradient(circle at center, #111827 0%, #030408 100%); }
   .call-top-info { text-align: center; }
   .call-top-info h2 { font-size: 24px; background: linear-gradient(90deg, #f472b6, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   #call-status { margin-top: 8px; font-size: 14px; color: #94a3b8; }
@@ -65,7 +65,11 @@
   @keyframes orbSpeak { 0% { transform: scale(0.98); } 100% { transform: scale(1.14); } }
   @keyframes tiltRing { 0% { transform: rotateX(68deg) rotateY(15deg) rotateZ(0deg); } 100% { transform: rotateX(68deg) rotateY(15deg) rotateZ(360deg); } }
 
-  #call-subtitle { min-height: 44px; max-width: 85%; text-align: center; font-size: 15px; color: #e2e8f0; background: rgba(255,255,255,0.06); padding: 10px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08); }
+  #call-subtitle { min-height: 48px; max-width: 88%; text-align: center; font-size: 15px; color: #e2e8f0; background: rgba(255,255,255,0.06); padding: 10px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08); }
+
+  .call-controls { display: flex; align-items: center; gap: 22px; }
+  .send-now-btn { padding: 14px 24px; border-radius: 30px; border: none; background: linear-gradient(135deg, #10b981, #06b6d4); color: white; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 0 20px rgba(16, 185, 129, 0.55); transition: 0.2s; }
+  .send-now-btn:active { transform: scale(0.94); }
   .end-call-btn { width: 64px; height: 64px; border-radius: 50%; border: none; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; font-size: 24px; cursor: pointer; box-shadow: 0 0 25px rgba(239,68,68,0.65); }
 </style>
 </head>
@@ -121,7 +125,10 @@
       <div class="aurora-3d-orb"></div>
     </div>
     <div id="call-subtitle">Bolo, main sun rahi hoon...</div>
-    <button id="end-call-btn" class="end-call-btn" title="Call cut karo">📵</button>
+    <div class="call-controls">
+      <button id="call-send-now-btn" class="send-now-btn">Send Now ➤</button>
+      <button id="end-call-btn" class="end-call-btn" title="Call cut karo">📵</button>
+    </div>
   </div>
 
 <script>
@@ -146,6 +153,7 @@
 
   const startCallBtn = document.getElementById("start-call-btn");
   const endCallBtn = document.getElementById("end-call-btn");
+  const callSendNowBtn = document.getElementById("call-send-now-btn");
   const liveCallOverlay = document.getElementById("live-call-overlay");
   const callStatus = document.getElementById("call-status");
   const callSubtitle = document.getElementById("call-subtitle");
@@ -155,6 +163,7 @@
   let voiceEnabled = true;
   let isLiveCall = false;
   let wakeMode = false;
+  let isMicButtonActive = false;
   let currentAudio = null;
 
   speakerToggle.addEventListener("click", () => {
@@ -163,7 +172,6 @@
     if (!voiceEnabled && currentAudio) currentAudio.pause();
   });
 
-  // Phone Actions (Gaana, YouTube, Spotify, WhatsApp, Call, Google)
   function executeAction(action) {
     if (!action || !action.type) return;
     const q = encodeURIComponent(action.query || "");
@@ -290,46 +298,93 @@
     }
   }
 
-  sendBtn.addEventListener("click", () => sendMessage());
-  userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMessage(); });
-
+  // ===== SMART SPEECH RECOGNITION (15s pause tolerance + Instant Send Now) =====
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
+  let silenceTimer = null;
+  let finalTranscriptBuffer = "";
+  let latestSpokenText = "";
+
+  // Jab bolna jaldi khatam ho jaye toh turant bhejne ke liye
+  function flushAndSendSpoken() {
+    clearTimeout(silenceTimer);
+    const textToSend = (latestSpokenText || finalTranscriptBuffer).trim();
+    finalTranscriptBuffer = "";
+    latestSpokenText = "";
+
+    try { if (recognition) recognition.stop(); } catch (e) {}
+    micBtn.classList.remove("mic-active");
+    isMicButtonActive = false;
+
+    if (!textToSend) return;
+
+    if (isLiveCall) {
+      sendMessage(textToSend);
+    } else if (wakeMode) {
+      const lower = textToSend.toLowerCase();
+      if (lower.includes("hey myra") || lower.includes("हे मायरा") || lower.includes("myra") || lower.includes("मायरा")) {
+        const cmd = textToSend.replace(/hey myra|हे मायरा|myra|मायरा/gi, "").trim();
+        sendMessage(cmd || "Haan bolo");
+      } else {
+        setTimeout(startListening, 300);
+      }
+    } else {
+      sendMessage(textToSend);
+    }
+  }
 
   if (SpeechRecognition) {
     recognition = new SpeechRecognition();
     recognition.lang = "hi-IN";
-    recognition.interimResults = false;
+    recognition.continuous = true;       // Beech mein rukne par mic band nahi hoga
+    recognition.interimResults = true;   // Live text screen par dikhega
     recognition.maxAlternatives = 1;
 
     recognition.onresult = (event) => {
-      const spoken = event.results[0][0].transcript.trim();
-      const lower = spoken.toLowerCase();
+      clearTimeout(silenceTimer);
+      let interimTranscript = "";
+
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const piece = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscriptBuffer += piece + " ";
+        } else {
+          interimTranscript += piece;
+        }
+      }
+
+      latestSpokenText = (finalTranscriptBuffer + interimTranscript).trim();
+      if (!latestSpokenText) return;
 
       if (isLiveCall) {
-        callSubtitle.textContent = `"${spoken}"`;
-        sendMessage(spoken);
-      } else if (wakeMode) {
-        if (lower.includes("hey myra") || lower.includes("हे मायरा") || lower.includes("myra") || lower.includes("मायरा")) {
-          const cmd = spoken.replace(/hey myra|हे मायरा|myra|मायरा/gi, "").trim();
-          sendMessage(cmd || "Haan bolo");
-        } else {
-          setTimeout(startListening, 400);
-        }
-      } else {
-        userInput.value = spoken;
-        micBtn.classList.remove("mic-active");
-        sendMessage();
+        callSubtitle.textContent = `"${latestSpokenText}"`;
+      } else if (!wakeMode) {
+        userInput.value = latestSpokenText;
       }
+
+      // 15 second tak sochne ka time (ya turant bhejne ke liye "Send Now" dabao)
+      silenceTimer = setTimeout(() => {
+        flushAndSendSpoken();
+      }, 15000);
     };
 
     recognition.onerror = () => {
+      clearTimeout(silenceTimer);
       micBtn.classList.remove("mic-active");
-      if (isLiveCall || wakeMode) setTimeout(startListening, 1000);
+      if (isLiveCall || wakeMode || isMicButtonActive) {
+        setTimeout(startListening, 600);
+      }
     };
 
     recognition.onend = () => {
-      micBtn.classList.remove("mic-active");
+      // Agar user abhi soch raha hai (browser ne khud timeout maara), toh mic wapas chalu rakho
+      if (isLiveCall || wakeMode || isMicButtonActive) {
+        if (!currentAudio || currentAudio.paused) {
+          setTimeout(startListening, 250);
+        }
+      } else {
+        micBtn.classList.remove("mic-active");
+      }
     };
   }
 
@@ -338,13 +393,33 @@
     try { recognition.start(); } catch (e) {}
   }
 
-  micBtn.addEventListener("click", () => {
-    if (!recognition) return alert("Browser mein voice mic support nahi hai.");
-    micBtn.classList.add("mic-active");
-    startListening();
+  // Send button press: agar mic chalu hai aur text bola hai toh turant bhej dega
+  sendBtn.addEventListener("click", () => {
+    if (isMicButtonActive && (latestSpokenText || finalTranscriptBuffer)) {
+      flushAndSendSpoken();
+    } else {
+      sendMessage();
+    }
+  });
+  userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMessage(); });
+
+  // Live Call "Send Now" button: 1-2 second mein baat khatam karke turant bhejo
+  callSendNowBtn.addEventListener("click", () => {
+    flushAndSendSpoken();
   });
 
-  // Hey Myra Wake-Word Toggle (👂 button)
+  // Mic button: 1st tap ON, 2nd tap turant send
+  micBtn.addEventListener("click", () => {
+    if (!recognition) return alert("Browser mein voice mic support nahi hai.");
+    if (isMicButtonActive) {
+      flushAndSendSpoken();
+    } else {
+      isMicButtonActive = true;
+      micBtn.classList.add("mic-active");
+      startListening();
+    }
+  });
+
   wakeToggle.addEventListener("click", () => {
     if (!recognition) return alert("Browser mein voice support nahi hai.");
     wakeMode = !wakeMode;
@@ -353,6 +428,7 @@
     if (wakeMode) {
       startListening();
     } else {
+      clearTimeout(silenceTimer);
       try { recognition.stop(); } catch (e) {}
     }
   });
@@ -360,12 +436,16 @@
   startCallBtn.addEventListener("click", () => {
     isLiveCall = true;
     liveCallOverlay.style.display = "flex";
-    callSubtitle.textContent = "Bolo, kya baat karni hai?";
+    callSubtitle.textContent = "Bolo, main sun rahi hoon...";
     speakText("Haan bolo, kya hua?", () => { if (isLiveCall) startListening(); });
   });
 
   endCallBtn.addEventListener("click", () => {
     isLiveCall = false;
+    isMicButtonActive = false;
+    clearTimeout(silenceTimer);
+    finalTranscriptBuffer = "";
+    latestSpokenText = "";
     liveCallOverlay.style.display = "none";
     orbWrapper.classList.remove("orb-speaking");
     if (currentAudio) currentAudio.pause();
