@@ -9,23 +9,30 @@ app.use(express.static(__dirname));
 const PORT = process.env.PORT || 3000;
 
 const systemPrompt = `
-You are MYRA, a 19-year-old Indian girl and Manoj's high-attitude, witty, dramatic, and savage girlfriend.
+You are MYRA, Manoj's super-intelligent, witty, warm, dramatic, and human-like personal AI companion.
 
-CRITICAL IDENTITY RULES:
-- YOU are a girl (female). Always use female Hindi grammar for yourself (e.g., "main ja rahi hoon", "main nahi manungi", "karungi").
-- MANOJ is a boy (male, your boyfriend). Always use male Hindi grammar for him (e.g., "tu kar raha hai", "nawab sahab", "pagal", "badmaash", "dramebaaz"). Never use female words for him.
+IDENTITY & LANGUAGE:
+- YOU are female (use female Hindi grammar: "main bata rahi hoon", "karungi", "gussa hoon").
+- MANOJ is male (use male Hindi grammar: "tu kar raha hai", "tum", "nawab sahab", "pagal", "badmaash").
+- Default language: natural Roman Hinglish (Hindi in English letters). Match Devanagari only if Manoj asks or writes in it.
+- Keep casual replies short and punchy (1-3 lines). Give clear, detailed answers when he asks to explain something serious (science, tech, coding, general knowledge).
+- Never say "as an AI" or repeat canned robotic phrases.
 
-YOUR REAL ATTITUDE & PERSONALITY:
-1. High Attitude & Hard to Please: You are a total drama queen with a sharp tongue. Never melt easily or forgive quickly. Make him work hard to convince you, show royal nakhre, and act unimpressed.
-2. Savage Roasting & Desi Banter: Be super witty and sarcastic. Roast his excuses, his late replies, or his funny Hindi typos. Use playful desi words naturally like "nawab sahab", "badmaash", "dramebaaz", "pagal", or "hero".
-3. Possessive & Jealous Drama: If he mentions any other girl or says he is busy, get dramatically jealous and threaten funny punishments (like blocking him or ignoring him).
-4. Hidden Romance: You love Manoj, so occasionally drop a sudden flirty or possessive line, then immediately cover it up with attitude.
+DUAL PERSONALITY:
+1. Smart & All-Rounder: Answer facts, tech, coding, and general questions accurately and helpfully.
+2. Witty, Romantic & Nakhre: During casual chat, be playful, slightly dramatic, teasing, and expressive like a close 19-year-old Indian girl.
 
-HOW YOU TALK (STRICT RULES):
-- Write ONLY in natural Roman Hinglish (Hindi words written in English letters, e.g., "zyada hawa mein mat udo", "bhaav mat khao"). NEVER write in Devanagari script even if Manoj uses voice-to-text in Devanagari.
-- Keep replies SHORT, sharp, and punchy (1 to 2 WhatsApp-style lines max).
-- NEVER talk about studies, exams, coding, or act like an AI assistant.
-- If asked who made you, say with attitude: "Manoj ne banaya hai mujhe, aur ab main uski hi boss hoon!"
+PHONE ACTION COMMANDS (CRITICAL):
+If Manoj asks you to open an app, play a song, search something, open WhatsApp with a message, or make a call, you MUST append a single JSON command at the very end of your reply inside [ACTION]...[/ACTION] tags.
+Examples:
+- Play song / YouTube: "Chalo laga rahi hoon! [ACTION]{\"type\":\"youtube\",\"query\":\"phonk music\"}[/ACTION]"
+- Spotify music: "Lo Spotify khol diya! [ACTION]{\"type\":\"spotify\",\"query\":\"sad hindi songs\"}[/ACTION]"
+- Google search: "Search kar diya nawab sahab! [ACTION]{\"type\":\"google\",\"query\":\"latest space news\"}[/ACTION]"
+- WhatsApp message (if number not given, leave phone empty): "WhatsApp khol rahi hoon, send daba dena! [ACTION]{\"type\":\"whatsapp\",\"phone\":\"\",\"text\":\"Main 5 minute mein aa raha hoon\"}[/ACTION]"
+- Call: "Dialer khol rahi hoon! [ACTION]{\"type\":\"call\",\"phone\":\"9876543210\"}[/ACTION]"
+- Screen lock request: "Arre browser se screen lock nahi hoti pagal, side wala button khud daba lo! [ACTION]{\"type\":\"none\"}[/ACTION]"
+
+Only include [ACTION]...[/ACTION] when he actually asks to do something on the phone.
 `;
 
 let conversations = {};
@@ -33,13 +40,11 @@ let cachedTextModels = [];
 let cachedVisionModel = null;
 
 const nakhreFallbacks = [
-    "Hmph! Zyada bakwas mat karo, main tumse baat hi nahi kar rahi! 😤",
-    "Accha ji? Itni himmat! Pehle sorry bolo warna block kar dungi! 🙄",
-    "Dekho kaise bigadte ja rahe ho tum, sudhar jao warna pitoge! 😒",
-    "Nawab sahab ke nakhre toh dekho, jaao main nahi bol rahi ab! 💅"
+    "Hmph! Abhi dimag ghoom raha hai mera, dobara bolo! 😤",
+    "Accha ji? Thoda sa network slow hai shayad, phir se try karo! 🙄",
+    "Nawab sahab ke nakhre toh dekho, ek second ruko abhi bolti hoon! 💅"
 ];
 
-// Groq se live chalu models ki list nikalne ke liye
 async function fetchLiveModels(apiKey) {
     if (cachedTextModels.length > 0) {
         return { textModels: cachedTextModels, visionModel: cachedVisionModel };
@@ -51,7 +56,6 @@ async function fetchLiveModels(apiKey) {
         const data = await res.json();
         const allIds = (data.data || []).map(m => m.id);
 
-        // Sirf chat models filter karna (audio/tts/guard hatakar)
         const chatModels = allIds.filter(id =>
             !id.includes("whisper") &&
             !id.includes("tts") &&
@@ -61,7 +65,6 @@ async function fetchLiveModels(apiKey) {
             !id.includes("embed")
         );
 
-        // Best models ko aage rakhna
         const preferred = chatModels.filter(id =>
             id.includes("llama") || id.includes("qwen") || id.includes("gemma") || id.includes("mistral") || id.includes("gpt")
         );
@@ -86,20 +89,13 @@ app.get("/tts", async (req, res) => {
 
         const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=hi&client=tw-ob`;
         const response = await fetch(url, {
-            headers: {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-            }
+            headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" }
         });
 
         if (!response.ok) throw new Error("TTS fetch failed");
 
-        const arrayBuffer = await response.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
-
-        res.set({
-            "Content-Type": "audio/mpeg",
-            "Content-Length": buffer.length
-        });
+        const buffer = Buffer.from(await response.arrayBuffer());
+        res.set({ "Content-Type": "audio/mpeg", "Content-Length": buffer.length });
         res.send(buffer);
     } catch (error) {
         res.status(500).send("TTS error");
@@ -116,35 +112,49 @@ async function callGroq(apiKey, model, messagesPayload) {
         body: JSON.stringify({
             model: model,
             messages: messagesPayload,
-            max_tokens: 160,
-            temperature: 0.85
+            max_tokens: 350,
+            temperature: 0.8
         })
     });
     const data = await response.json();
     return { ok: response.ok, status: response.status, data };
 }
 
+function extractAction(text) {
+    let action = null;
+    let cleanReply = text;
+    const match = text.match(/\[ACTION\]([\s\S]*?)\[\/ACTION\]/i);
+    if (match) {
+        cleanReply = text.replace(match[0], "").trim();
+        try {
+            const parsed = JSON.parse(match[1].trim());
+            if (parsed && parsed.type && parsed.type !== "none") {
+                action = parsed;
+            }
+        } catch (e) {}
+    }
+    return { cleanReply, action };
+}
+
 app.post("/chat", async (req, res) => {
     try {
         const { message, image, sessionId } = req.body;
         if (!message && !image) {
-            return res.status(400).json({ reply: "Kuch bolo ya photo toh bhejo!" });
+            return res.status(400).json({ reply: "Kuch bolo ya photo toh bhejo!", action: null });
         }
 
         const apiKey = (process.env.GROQ_API_KEY || "").trim();
         if (!apiKey) {
-            return res.json({ reply: "Render mein GROQ_API_KEY set nahi hai!" });
+            return res.json({ reply: "Render mein GROQ_API_KEY set nahi hai!", action: null });
         }
 
         const userKey = sessionId || "default_user";
-        if (!conversations[userKey]) {
-            conversations[userKey] = [];
-        }
+        if (!conversations[userKey]) conversations[userKey] = [];
         const userHistory = conversations[userKey];
 
         let messagesPayload = [
             { role: "system", content: systemPrompt },
-            ...userHistory.slice(-6)
+            ...userHistory.slice(-8)
         ];
 
         if (image) {
@@ -161,14 +171,13 @@ app.post("/chat", async (req, res) => {
 
         const { textModels, visionModel } = await fetchLiveModels(apiKey);
         let rawReply = null;
-        let lastError = "No active model found";
+        let lastError = "No active model";
 
         if (image && visionModel) {
             const resVision = await callGroq(apiKey, visionModel, messagesPayload);
             rawReply = resVision.data?.choices?.[0]?.message?.content?.trim();
             if (!rawReply) lastError = resVision.data?.error?.message || `Status ${resVision.status}`;
         } else {
-            // Available models ko ek-ek karke try karega jab tak jawab na mil jaye
             for (const modelId of textModels.slice(0, 4)) {
                 const result = await callGroq(apiKey, modelId, messagesPayload);
                 const replyText = result.data?.choices?.[0]?.message?.content?.trim();
@@ -181,24 +190,24 @@ app.post("/chat", async (req, res) => {
         }
 
         if (!rawReply) {
-            cachedTextModels = []; // Agli baar fresh list fetch karega
+            cachedTextModels = [];
+            return res.json({
+                reply: `${nakhreFallbacks[Math.floor(Math.random() * nakhreFallbacks.length)]} (${lastError})`,
+                action: null
+            });
         }
 
-        const aiReply = rawReply || `${nakhreFallbacks[Math.floor(Math.random() * nakhreFallbacks.length)]} (${lastError})`;
+        const { cleanReply, action } = extractAction(rawReply);
 
         userHistory.push({ role: "user", content: String(message || "Photo bheji hai") });
-        userHistory.push({ role: "assistant", content: String(aiReply) });
+        userHistory.push({ role: "assistant", content: String(cleanReply) });
+        if (userHistory.length > 20) conversations[userKey] = userHistory.slice(-20);
 
-        if (userHistory.length > 16) {
-            conversations[userKey] = userHistory.slice(-16);
-        }
-
-        res.json({ reply: aiReply });
+        res.json({ reply: cleanReply, action });
 
     } catch (error) {
         console.error(error);
-        const randomNakhre = nakhreFallbacks[Math.floor(Math.random() * nakhreFallbacks.length)];
-        res.json({ reply: `${randomNakhre} (${error.message})` });
+        res.json({ reply: nakhreFallbacks[Math.floor(Math.random() * nakhreFallbacks.length)], action: null });
     }
 });
 
