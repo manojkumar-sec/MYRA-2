@@ -5,476 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>MYRA ❤️ AI</title>
 <style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  body { background-color: #070913; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; position: relative; }
 
-  body {
-    background-color: #070913;
-    color: #ffffff;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    position: relative;
-  }
-
-  /* ================= AURORA BACKGROUND LIGHTING ================= */
-  .aurora-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-    background: radial-gradient(circle at 50% 50%, #0d1224 0%, #05060c 100%);
-  }
-
-  .aurora-blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(75px);
-    opacity: 0.45;
-    animation: floatAurora 14s infinite alternate ease-in-out;
-  }
-
-  .blob-1 {
-    width: 320px;
-    height: 320px;
-    background: #ec4899;
-    top: -60px;
-    left: -60px;
-    animation-delay: 0s;
-  }
-
-  .blob-2 {
-    width: 350px;
-    height: 350px;
-    background: #7c3aed;
-    bottom: 5%;
-    right: -80px;
-    animation-delay: -4s;
-  }
-
-  .blob-3 {
-    width: 280px;
-    height: 280px;
-    background: #06b6d4;
-    top: 40%;
-    left: 20%;
-    opacity: 0.3;
-    animation-delay: -8s;
-  }
-
+  .aurora-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: radial-gradient(circle at 50% 50%, #0d1224 0%, #05060c 100%); }
+  .aurora-blob { position: absolute; border-radius: 50%; filter: blur(75px); opacity: 0.45; animation: floatAurora 14s infinite alternate ease-in-out; }
+  .blob-1 { width: 320px; height: 320px; background: #ec4899; top: -60px; left: -60px; }
+  .blob-2 { width: 350px; height: 350px; background: #7c3aed; bottom: 5%; right: -80px; animation-delay: -4s; }
+  .blob-3 { width: 280px; height: 280px; background: #06b6d4; top: 40%; left: 20%; opacity: 0.3; animation-delay: -8s; }
   @keyframes floatAurora {
-    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-    50% { transform: translate(35px, -30px) scale(1.15) rotate(25deg); }
-    100% { transform: translate(-25px, 40px) scale(0.95) rotate(-15deg); }
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(35px, -30px) scale(1.15); }
+    100% { transform: translate(-25px, 40px) scale(0.95); }
   }
 
-  /* ================= HEADER ================= */
-  .chat-header {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    background: rgba(15, 23, 42, 0.55);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
+  .chat-header { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+  .profile-info { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #ec4899, #8b5cf6); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; box-shadow: 0 0 15px rgba(236, 72, 153, 0.5); }
+  .name-box h2 { font-size: 17px; font-weight: 700; }
+  .name-box span { font-size: 12px; color: #38bdf8; display: block; }
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.08); color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.25s; }
+  .icon-btn:active { transform: scale(0.92); }
+  .call-btn { background: linear-gradient(135deg, #10b981, #059669); border: none; box-shadow: 0 0 14px rgba(16, 185, 129, 0.45); }
+  .wake-on { background: linear-gradient(135deg, #06b6d4, #3b82f6) !important; box-shadow: 0 0 14px rgba(6, 182, 212, 0.65); }
 
-  .profile-info {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+  .chat-box { position: relative; z-index: 5; flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
+  .message { max-width: 82%; padding: 11px 15px; border-radius: 18px; font-size: 15px; line-height: 1.45; word-wrap: break-word; animation: popIn 0.22s ease; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .bot-msg { align-self: flex-start; background: rgba(30, 41, 59, 0.72); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-bottom-left-radius: 4px; color: #f8fafc; }
+  .user-msg { align-self: flex-end; background: linear-gradient(135deg, #ec4899, #db2777); border-bottom-right-radius: 4px; color: #fff; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3); }
+  .msg-img { max-width: 200px; border-radius: 12px; margin-bottom: 6px; display: block; }
 
-  .avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #ec4899, #8b5cf6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 18px;
-    box-shadow: 0 0 15px rgba(236, 72, 153, 0.5);
-  }
+  #image-preview-box { position: relative; z-index: 10; display: none; align-items: center; gap: 10px; padding: 8px 16px; background: rgba(15, 23, 42, 0.85); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+  #preview-thumb { height: 48px; width: 48px; object-fit: cover; border-radius: 8px; border: 1px solid #ec4899; }
+  #remove-img-btn { background: #ef4444; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: bold; }
 
-  .name-box h2 {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-  }
+  .input-area { position: relative; z-index: 10; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(16px); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+  #user-input { flex: 1; padding: 11px 16px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(30, 41, 59, 0.7); color: white; font-size: 15px; outline: none; }
+  #user-input::placeholder { color: #94a3b8; }
+  .send-btn { padding: 11px 18px; border-radius: 24px; border: none; background: linear-gradient(135deg, #ec4899, #8b5cf6); color: white; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .mic-active { background: #ef4444 !important; animation: pulseMic 1s infinite; }
+  @keyframes pulseMic { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } }
 
-  .name-box span {
-    font-size: 12px;
-    color: #38bdf8;
-    display: block;
-  }
+  #live-call-overlay { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 45px 20px 50px; background: radial-gradient(circle at center, #111827 0%, #030408 100%); }
+  .call-top-info { text-align: center; }
+  .call-top-info h2 { font-size: 24px; background: linear-gradient(90deg, #f472b6, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  #call-status { margin-top: 8px; font-size: 14px; color: #94a3b8; }
 
-  .header-actions {
-    display: flex;
-    gap: 10px;
-  }
+  .orb-wrapper { position: relative; width: 230px; height: 230px; display: flex; align-items: center; justify-content: center; perspective: 800px; }
+  .aurora-halo { position: absolute; width: 250px; height: 250px; border-radius: 50%; background: conic-gradient(from 0deg, #ec4899, #8b5cf6, #06b6d4, #10b981, #ec4899); filter: blur(28px); opacity: 0.65; animation: spinAurora 6s linear infinite; }
+  .aurora-3d-orb { position: relative; width: 185px; height: 185px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.05) 28%, transparent 60%), radial-gradient(circle at 70% 75%, #ec4899 0%, #7c3aed 45%, #06b6d4 85%, #0f172a 100%); box-shadow: inset -18px -18px 35px rgba(0,0,0,0.75), inset 12px 12px 25px rgba(255,255,255,0.35), 0 0 45px rgba(236,72,153,0.6), 0 0 85px rgba(6,182,212,0.45); animation: orbBreathe 3.5s ease-in-out infinite, spinGradient 8s linear infinite; }
+  .orb-speaking .aurora-3d-orb { animation: orbSpeak 0.65s ease-in-out infinite alternate, spinGradient 3s linear infinite; }
+  .orb-speaking .aurora-halo { animation: spinAurora 2s linear infinite; opacity: 0.95; transform: scale(1.15); }
+  .orb-ring { position: absolute; width: 220px; height: 220px; border-radius: 50%; border: 1.5px solid rgba(56,189,248,0.35); border-top-color: #ec4899; border-bottom-color: #a855f7; animation: tiltRing 5s linear infinite; pointer-events: none; }
+  @keyframes spinAurora { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes spinGradient { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+  @keyframes orbBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes orbSpeak { 0% { transform: scale(0.98); } 100% { transform: scale(1.14); } }
+  @keyframes tiltRing { 0% { transform: rotateX(68deg) rotateY(15deg) rotateZ(0deg); } 100% { transform: rotateX(68deg) rotateY(15deg) rotateZ(360deg); } }
 
-  .icon-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(255, 255, 255, 0.08);
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: 0.25s;
-  }
-
-  .icon-btn:active {
-    transform: scale(0.92);
-  }
-
-  .call-btn {
-    background: linear-gradient(135deg, #10b981, #059669);
-    border: none;
-    box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
-  }
-
-  /* ================= CHAT AREA ================= */
-  .chat-box {
-    position: relative;
-    z-index: 5;
-    flex: 1;
-    overflow-y: auto;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    scroll-behavior: smooth;
-  }
-
-  .message {
-    max-width: 80%;
-    padding: 11px 15px;
-    border-radius: 18px;
-    font-size: 15px;
-    line-height: 1.45;
-    word-wrap: break-word;
-    animation: popIn 0.22s ease;
-  }
-
-  @keyframes popIn {
-    from { opacity: 0; transform: translateY(8px) scale(0.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  .bot-msg {
-    align-self: flex-start;
-    background: rgba(30, 41, 59, 0.72);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-bottom-left-radius: 4px;
-    color: #f8fafc;
-  }
-
-  .user-msg {
-    align-self: flex-end;
-    background: linear-gradient(135deg, #ec4899, #db2777);
-    border-bottom-right-radius: 4px;
-    color: #ffffff;
-    box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
-  }
-
-  .msg-img {
-    max-width: 200px;
-    border-radius: 12px;
-    margin-bottom: 6px;
-    display: block;
-  }
-
-  /* ================= IMAGE PREVIEW BAR ================= */
-  #image-preview-box {
-    position: relative;
-    z-index: 10;
-    display: none;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 16px;
-    background: rgba(15, 23, 42, 0.85);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  #preview-thumb {
-    height: 48px;
-    width: 48px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid #ec4899;
-  }
-
-  #remove-img-btn {
-    background: #ef4444;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 24px;
-    height: 24px;
-    cursor: pointer;
-    font-weight: bold;
-  }
-
-  /* ================= INPUT BAR ================= */
-  .input-area {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    background: rgba(15, 23, 42, 0.72);
-    backdrop-filter: blur(16px);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  #user-input {
-    flex: 1;
-    padding: 11px 16px;
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(30, 41, 59, 0.7);
-    color: white;
-    font-size: 15px;
-    outline: none;
-  }
-
-  #user-input::placeholder {
-    color: #94a3b8;
-  }
-
-  .send-btn {
-    padding: 11px 18px;
-    border-radius: 24px;
-    border: none;
-    background: linear-gradient(135deg, #ec4899, #8b5cf6);
-    color: white;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    box-shadow: 0 0 15px rgba(236, 72, 153, 0.4);
-  }
-
-  .mic-active {
-    background: #ef4444 !important;
-    animation: pulseMic 1s infinite;
-  }
-
-  @keyframes pulseMic {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-    50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-  }
-
-  /* ================= 3D AURORA LIVE CALL OVERLAY ================= */
-  #live-call-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 45px 20px 50px;
-    background: radial-gradient(circle at center, #111827 0%, #030408 100%);
-  }
-
-  .call-top-info {
-    text-align: center;
-    z-index: 2;
-  }
-
-  .call-top-info h2 {
-    font-size: 24px;
-    letter-spacing: 0.5px;
-    background: linear-gradient(90deg, #f472b6, #38bdf8);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  #call-status {
-    margin-top: 8px;
-    font-size: 14px;
-    color: #94a3b8;
-  }
-
-  /* 3D Aurora Sphere Container */
-  .orb-wrapper {
-    position: relative;
-    width: 230px;
-    height: 230px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    perspective: 800px;
-  }
-
-  /* Outer Aurora Halo */
-  .aurora-halo {
-    position: absolute;
-    width: 250px;
-    height: 250px;
-    border-radius: 50%;
-    background: conic-gradient(from 0deg, #ec4899, #8b5cf6, #06b6d4, #10b981, #ec4899);
-    filter: blur(28px);
-    opacity: 0.65;
-    animation: spinAurora 6s linear infinite;
-  }
-
-  /* Main 3D Glassy Aurora Orb */
-  .aurora-3d-orb {
-    position: relative;
-    width: 185px;
-    height: 185px;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.05) 28%, transparent 60%),
-      radial-gradient(circle at 70% 75%, #ec4899 0%, #7c3aed 45%, #06b6d4 85%, #0f172a 100%);
-    box-shadow:
-      inset -18px -18px 35px rgba(0, 0, 0, 0.75),
-      inset 12px 12px 25px rgba(255, 255, 255, 0.35),
-      0 0 45px rgba(236, 72, 153, 0.6),
-      0 0 85px rgba(6, 182, 212, 0.45);
-    animation: orbBreathe 3.5s ease-in-out infinite, spinGradient 8s linear infinite;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
-
-  /* Jab MYRA bol rahi ho tab orb tez pulse karega */
-  .orb-speaking .aurora-3d-orb {
-    animation: orbSpeak 0.65s ease-in-out infinite alternate, spinGradient 3s linear infinite;
-    box-shadow:
-      inset -15px -15px 30px rgba(0, 0, 0, 0.6),
-      inset 12px 12px 28px rgba(255, 255, 255, 0.5),
-      0 0 65px rgba(236, 72, 153, 0.95),
-      0 0 110px rgba(56, 189, 248, 0.8);
-  }
-
-  .orb-speaking .aurora-halo {
-    animation: spinAurora 2s linear infinite;
-    opacity: 0.95;
-    transform: scale(1.15);
-  }
-
-  /* 3D Orbital Rings */
-  .orb-ring {
-    position: absolute;
-    width: 220px;
-    height: 220px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(56, 189, 248, 0.35);
-    border-top-color: #ec4899;
-    border-bottom-color: #a855f7;
-    animation: tiltRing 5s linear infinite;
-    pointer-events: none;
-  }
-
-  @keyframes spinAurora {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
-
-  @keyframes spinGradient {
-    0% { filter: hue-rotate(0deg); }
-    100% { filter: hue-rotate(360deg); }
-  }
-
-  @keyframes orbBreathe {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.06); }
-  }
-
-  @keyframes orbSpeak {
-    0% { transform: scale(0.98); }
-    100% { transform: scale(1.14); }
-  }
-
-  @keyframes tiltRing {
-    0% { transform: rotateX(68deg) rotateY(15deg) rotateZ(0deg); }
-    100% { transform: rotateX(68deg) rotateY(15deg) rotateZ(360deg); }
-  }
-
-  #call-subtitle {
-    min-height: 44px;
-    max-width: 85%;
-    text-align: center;
-    font-size: 15px;
-    color: #e2e8f0;
-    background: rgba(255, 255, 255, 0.06);
-    padding: 10px 16px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .end-call-btn {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    border: none;
-    background: linear-gradient(135deg, #ef4444, #dc2626);
-    color: white;
-    font-size: 24px;
-    cursor: pointer;
-    box-shadow: 0 0 25px rgba(239, 68, 68, 0.65);
-    transition: transform 0.2s;
-  }
-
-  .end-call-btn:active {
-    transform: scale(0.92);
-  }
+  #call-subtitle { min-height: 44px; max-width: 85%; text-align: center; font-size: 15px; color: #e2e8f0; background: rgba(255,255,255,0.06); padding: 10px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08); }
+  .end-call-btn { width: 64px; height: 64px; border-radius: 50%; border: none; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; font-size: 24px; cursor: pointer; box-shadow: 0 0 25px rgba(239,68,68,0.65); }
 </style>
 </head>
 <body>
 
-  <!-- Aurora Background -->
   <div class="aurora-bg">
     <div class="aurora-blob blob-1"></div>
     <div class="aurora-blob blob-2"></div>
     <div class="aurora-blob blob-3"></div>
   </div>
 
-  <!-- Header -->
   <div class="chat-header">
     <div class="profile-info">
       <div class="avatar">M</div>
       <div class="name-box">
         <h2>MYRA ❤️</h2>
-        <span>Online • Sirf tumhare liye</span>
+        <span id="status-text">Online • Smart & Savage</span>
       </div>
     </div>
     <div class="header-actions">
+      <button id="wake-toggle" class="icon-btn" title="Hey Myra Always Listen">👂</button>
       <button id="speaker-toggle" class="icon-btn" title="Voice On/Off">🔊</button>
       <button id="start-call-btn" class="icon-btn call-btn" title="Live Call">📞</button>
     </div>
   </div>
 
-  <!-- Chat Messages -->
   <div class="chat-box" id="chat-box">
-    <div class="message bot-msg">Lo aa gaye nawab sahab! Kab se intezar kar rahi thi. Bolo kya haal hain?</div>
+    <div class="message bot-msg">Lo aa gaye nawab sahab! Gaana bajwana hai, kuch poochna hai, ya bas mera bhaav khana hai?</div>
   </div>
 
-  <!-- Image Preview -->
   <div id="image-preview-box">
     <img id="preview-thumb" src="" alt="Preview">
     <span style="font-size: 13px; color: #cbd5e1; flex: 1;">Photo ready hai...</span>
     <button id="remove-img-btn">✕</button>
   </div>
 
-  <!-- Input Area -->
   <div class="input-area">
     <input type="file" id="image-input" accept="image/*" style="display: none;">
     <button id="attach-btn" class="icon-btn" title="Photo bhejo">📷</button>
@@ -483,21 +110,17 @@
     <button id="send-btn" class="send-btn">Send</button>
   </div>
 
-  <!-- 3D Aurora Live Call Screen -->
   <div id="live-call-overlay">
     <div class="call-top-info">
       <h2>MYRA ❤️</h2>
       <p id="call-status">Connecting...</p>
     </div>
-
     <div class="orb-wrapper" id="orb-wrapper">
       <div class="aurora-halo"></div>
       <div class="orb-ring"></div>
       <div class="aurora-3d-orb"></div>
     </div>
-
     <div id="call-subtitle">Bolo, main sun rahi hoon...</div>
-
     <button id="end-call-btn" class="end-call-btn" title="Call cut karo">📵</button>
   </div>
 
@@ -518,8 +141,9 @@
   const previewThumb = document.getElementById("preview-thumb");
   const removeImgBtn = document.getElementById("remove-img-btn");
   const speakerToggle = document.getElementById("speaker-toggle");
+  const wakeToggle = document.getElementById("wake-toggle");
+  const statusText = document.getElementById("status-text");
 
-  // Live Call Elements
   const startCallBtn = document.getElementById("start-call-btn");
   const endCallBtn = document.getElementById("end-call-btn");
   const liveCallOverlay = document.getElementById("live-call-overlay");
@@ -530,18 +154,38 @@
   let currentImage = null;
   let voiceEnabled = true;
   let isLiveCall = false;
+  let wakeMode = false;
   let currentAudio = null;
 
   speakerToggle.addEventListener("click", () => {
     voiceEnabled = !voiceEnabled;
     speakerToggle.textContent = voiceEnabled ? "🔊" : "🔇";
-    if (!voiceEnabled && currentAudio) {
-      currentAudio.pause();
-    }
+    if (!voiceEnabled && currentAudio) currentAudio.pause();
   });
 
-  attachBtn.addEventListener("click", () => imageInput.click());
+  // Phone Actions (Gaana, YouTube, Spotify, WhatsApp, Call, Google)
+  function executeAction(action) {
+    if (!action || !action.type) return;
+    const q = encodeURIComponent(action.query || "");
+    const phone = (action.phone || "").replace(/[^\d+]/g, "");
+    const text = encodeURIComponent(action.text || "");
 
+    setTimeout(() => {
+      if (action.type === "youtube") {
+        window.open(`https://www.youtube.com/results?search_query=${q}`, "_blank");
+      } else if (action.type === "spotify") {
+        window.open(`https://open.spotify.com/search/${q}`, "_blank");
+      } else if (action.type === "google") {
+        window.open(`https://www.google.com/search?q=${q}`, "_blank");
+      } else if (action.type === "whatsapp") {
+        window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
+      } else if (action.type === "call" && phone) {
+        window.location.href = `tel:${phone}`;
+      }
+    }, 600);
+  }
+
+  attachBtn.addEventListener("click", () => imageInput.click());
   imageInput.addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -553,7 +197,6 @@
     };
     reader.readAsDataURL(file);
   });
-
   removeImgBtn.addEventListener("click", () => {
     currentImage = null;
     imageInput.value = "";
@@ -578,23 +221,15 @@
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  // TTS Audio Playback + Sweet Voice Pitch + 3D Orb Speaking Animation
   function speakText(text, onDoneCallback = null) {
     if (!voiceEnabled && !isLiveCall) {
       if (onDoneCallback) onDoneCallback();
       return;
     }
-
     const cleanText = text.replace(/[\u{1F600}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F300}-\u{1F5FF}\u{1F900}-\u{1F9FF}]/gu, "").trim();
-    if (!cleanText) {
-      if (onDoneCallback) onDoneCallback();
-      return;
-    }
+    if (!cleanText) { if (onDoneCallback) onDoneCallback(); return; }
 
-    if (currentAudio) {
-      currentAudio.pause();
-    }
-
+    if (currentAudio) currentAudio.pause();
     currentAudio = new Audio(`/tts?text=${encodeURIComponent(cleanText)}`);
     currentAudio.preservesPitch = false;
     currentAudio.playbackRate = 1.15;
@@ -603,17 +238,14 @@
       orbWrapper.classList.add("orb-speaking");
       if (isLiveCall) callStatus.textContent = "MYRA bol rahi hai...";
     };
-
     currentAudio.onended = () => {
       orbWrapper.classList.remove("orb-speaking");
       if (onDoneCallback) onDoneCallback();
     };
-
     currentAudio.onerror = () => {
       orbWrapper.classList.remove("orb-speaking");
       if (onDoneCallback) onDoneCallback();
     };
-
     currentAudio.play().catch(() => {
       orbWrapper.classList.remove("orb-speaking");
       if (onDoneCallback) onDoneCallback();
@@ -626,55 +258,41 @@
 
     const imageToSend = currentImage;
     appendMessage(text, true, imageToSend);
-
     userInput.value = "";
     currentImage = null;
     imageInput.value = "";
     imagePreviewBox.style.display = "none";
 
-    if (isLiveCall) {
-      callStatus.textContent = "MYRA soch rahi hai...";
-    }
+    if (isLiveCall) callStatus.textContent = "MYRA soch rahi hai...";
 
     try {
       const res = await fetch("/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: text,
-          image: imageToSend,
-          sessionId: mySessionId
-        })
+        body: JSON.stringify({ message: text, image: imageToSend, sessionId: mySessionId })
       });
 
       const data = await res.json();
-      const reply = data.reply || "Kuch toh gadbad hai!";
+      const reply = data.reply || "Dobara bolo, suna nahi!";
       appendMessage(reply, false);
+
+      if (data.action) executeAction(data.action);
 
       if (isLiveCall) {
         callSubtitle.textContent = reply;
-        speakText(reply, () => {
-          if (isLiveCall) startCallListening();
-        });
+        speakText(reply, () => { if (isLiveCall) startListening(); });
       } else {
-        speakText(reply);
+        speakText(reply, () => { if (wakeMode) startListening(); });
       }
     } catch (err) {
-      const errMsg = "Network error aa gaya yaar!";
-      appendMessage(errMsg, false);
-      if (isLiveCall) {
-        callStatus.textContent = "Connection weak...";
-        setTimeout(() => { if (isLiveCall) startCallListening(); }, 1500);
-      }
+      appendMessage("Network error aa gaya yaar!", false);
+      if (isLiveCall || wakeMode) setTimeout(startListening, 1500);
     }
   }
 
   sendBtn.addEventListener("click", () => sendMessage());
-  userInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") sendMessage();
-  });
+  userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMessage(); });
 
-  // Speech Recognition (Mic & Live Call)
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
 
@@ -685,12 +303,21 @@
     recognition.maxAlternatives = 1;
 
     recognition.onresult = (event) => {
-      const spokenText = event.results[0][0].transcript;
+      const spoken = event.results[0][0].transcript.trim();
+      const lower = spoken.toLowerCase();
+
       if (isLiveCall) {
-        callSubtitle.textContent = `"${spokenText}"`;
-        sendMessage(spokenText);
+        callSubtitle.textContent = `"${spoken}"`;
+        sendMessage(spoken);
+      } else if (wakeMode) {
+        if (lower.includes("hey myra") || lower.includes("हे मायरा") || lower.includes("myra") || lower.includes("मायरा")) {
+          const cmd = spoken.replace(/hey myra|हे मायरा|myra|मायरा/gi, "").trim();
+          sendMessage(cmd || "Haan bolo");
+        } else {
+          setTimeout(startListening, 400);
+        }
       } else {
-        userInput.value = spokenText;
+        userInput.value = spoken;
         micBtn.classList.remove("mic-active");
         sendMessage();
       }
@@ -698,10 +325,7 @@
 
     recognition.onerror = () => {
       micBtn.classList.remove("mic-active");
-      if (isLiveCall) {
-        callStatus.textContent = "Awaz nahi aayi, phir bolo...";
-        setTimeout(() => { if (isLiveCall) startCallListening(); }, 1000);
-      }
+      if (isLiveCall || wakeMode) setTimeout(startListening, 1000);
     };
 
     recognition.onend = () => {
@@ -709,28 +333,35 @@
     };
   }
 
+  function startListening() {
+    if (!recognition) return;
+    try { recognition.start(); } catch (e) {}
+  }
+
   micBtn.addEventListener("click", () => {
-    if (!recognition) return alert("Tumhare browser mein voice mic support nahi hai.");
+    if (!recognition) return alert("Browser mein voice mic support nahi hai.");
     micBtn.classList.add("mic-active");
-    recognition.start();
+    startListening();
   });
 
-  // Live Call Controls
-  function startCallListening() {
-    if (!isLiveCall || !recognition) return;
-    callStatus.textContent = "Sun rahi hoon... bolo";
-    try {
-      recognition.start();
-    } catch (e) {}
-  }
+  // Hey Myra Wake-Word Toggle (👂 button)
+  wakeToggle.addEventListener("click", () => {
+    if (!recognition) return alert("Browser mein voice support nahi hai.");
+    wakeMode = !wakeMode;
+    wakeToggle.classList.toggle("wake-on", wakeMode);
+    statusText.textContent = wakeMode ? 'Listening for "Hey Myra"...' : "Online • Smart & Savage";
+    if (wakeMode) {
+      startListening();
+    } else {
+      try { recognition.stop(); } catch (e) {}
+    }
+  });
 
   startCallBtn.addEventListener("click", () => {
     isLiveCall = true;
     liveCallOverlay.style.display = "flex";
     callSubtitle.textContent = "Bolo, kya baat karni hai?";
-    speakText("Haan bolo, kya hua?", () => {
-      if (isLiveCall) startCallListening();
-    });
+    speakText("Haan bolo, kya hua?", () => { if (isLiveCall) startListening(); });
   });
 
   endCallBtn.addEventListener("click", () => {
@@ -738,9 +369,7 @@
     liveCallOverlay.style.display = "none";
     orbWrapper.classList.remove("orb-speaking");
     if (currentAudio) currentAudio.pause();
-    if (recognition) {
-      try { recognition.stop(); } catch (e) {}
-    }
+    if (recognition) { try { recognition.stop(); } catch (e) {} }
   });
 </script>
 </body>
