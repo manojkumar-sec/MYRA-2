@@ -97,7 +97,7 @@
   </div>
 
   <div class="chat-box" id="chat-box">
-    <div class="message bot-msg">Lo aa gaye nawab sahab! Gaana bajwana hai, kuch poochna hai, ya bas mera bhaav khana hai?</div>
+    <div class="message bot-msg">Lo aa gaye nawab sahab! Gaana bajwana hai, Free Fire India khelna hai, ya kuch kaam hai?</div>
   </div>
 
   <div id="image-preview-box">
@@ -172,6 +172,7 @@
     if (!voiceEnabled && currentAudio) currentAudio.pause();
   });
 
+  // ===== DIRECT ANDROID APP INTENTS =====
   function executeAction(action) {
     if (!action || !action.type) return;
     const q = encodeURIComponent(action.query || "");
@@ -180,17 +181,24 @@
 
     setTimeout(() => {
       if (action.type === "youtube") {
-        window.open(`https://www.youtube.com/results?search_query=${q}`, "_blank");
+        window.location.href = `intent://www.youtube.com/results?search_query=${q}#Intent;package=com.google.android.youtube;scheme=https;end`;
       } else if (action.type === "spotify") {
-        window.open(`https://open.spotify.com/search/${q}`, "_blank");
+        window.location.href = `intent://search/${q}#Intent;package=com.spotify.music;scheme=spotify;end`;
+      } else if (action.type === "freefire") {
+        // Free Fire India package
+        window.location.href = `intent:#Intent;package=com.garena.game.ffi;end`;
+      } else if (action.type === "facebook") {
+        window.location.href = `intent://facebook.com/#Intent;package=com.facebook.katana;scheme=https;end`;
+      } else if (action.type === "github") {
+        window.location.href = `intent://github.com/#Intent;package=com.github.android;scheme=https;end`;
       } else if (action.type === "google") {
         window.open(`https://www.google.com/search?q=${q}`, "_blank");
       } else if (action.type === "whatsapp") {
-        window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
+        window.location.href = `whatsapp://send?phone=${phone}&text=${text}`;
       } else if (action.type === "call" && phone) {
         window.location.href = `tel:${phone}`;
       }
-    }, 600);
+    }, 500);
   }
 
   attachBtn.addEventListener("click", () => imageInput.click());
@@ -298,14 +306,12 @@
     }
   }
 
-  // ===== SMART SPEECH RECOGNITION (15s pause tolerance + Instant Send Now) =====
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
   let silenceTimer = null;
   let finalTranscriptBuffer = "";
   let latestSpokenText = "";
 
-  // Jab bolna jaldi khatam ho jaye toh turant bhejne ke liye
   function flushAndSendSpoken() {
     clearTimeout(silenceTimer);
     const textToSend = (latestSpokenText || finalTranscriptBuffer).trim();
@@ -336,8 +342,8 @@
   if (SpeechRecognition) {
     recognition = new SpeechRecognition();
     recognition.lang = "hi-IN";
-    recognition.continuous = true;       // Beech mein rukne par mic band nahi hoga
-    recognition.interimResults = true;   // Live text screen par dikhega
+    recognition.continuous = true;
+    recognition.interimResults = true;
     recognition.maxAlternatives = 1;
 
     recognition.onresult = (event) => {
@@ -362,7 +368,6 @@
         userInput.value = latestSpokenText;
       }
 
-      // 15 second tak sochne ka time (ya turant bhejne ke liye "Send Now" dabao)
       silenceTimer = setTimeout(() => {
         flushAndSendSpoken();
       }, 15000);
@@ -377,7 +382,6 @@
     };
 
     recognition.onend = () => {
-      // Agar user abhi soch raha hai (browser ne khud timeout maara), toh mic wapas chalu rakho
       if (isLiveCall || wakeMode || isMicButtonActive) {
         if (!currentAudio || currentAudio.paused) {
           setTimeout(startListening, 250);
@@ -393,7 +397,6 @@
     try { recognition.start(); } catch (e) {}
   }
 
-  // Send button press: agar mic chalu hai aur text bola hai toh turant bhej dega
   sendBtn.addEventListener("click", () => {
     if (isMicButtonActive && (latestSpokenText || finalTranscriptBuffer)) {
       flushAndSendSpoken();
@@ -403,12 +406,10 @@
   });
   userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMessage(); });
 
-  // Live Call "Send Now" button: 1-2 second mein baat khatam karke turant bhejo
   callSendNowBtn.addEventListener("click", () => {
     flushAndSendSpoken();
   });
 
-  // Mic button: 1st tap ON, 2nd tap turant send
   micBtn.addEventListener("click", () => {
     if (!recognition) return alert("Browser mein voice mic support nahi hai.");
     if (isMicButtonActive) {
