@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: "15mb" }));
 app.use(express.static(__dirname));
 
-const MYRA_PIN = (process.env.MYRA_PIN || "manoj@4520").trim().toLowerCase();
+const MYRA_PIN = (process.env.MYRA_PIN || "").trim().toLowerCase();
 
 // ===== TERMUX-STYLE LIVE LOG STORAGE =====
 let serverLogs = [];
