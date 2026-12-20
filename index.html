@@ -664,5 +664,32 @@
   });
   observer.observe(chatBoxEl, { childList: true });
 </script>
+<script>
+  const chatBoxMem = document.getElementById("chat-box");
+  const STORAGE_KEY = "myra_chat_history";
+
+  // 1. App khulte hi purani chat load karo
+  window.addEventListener("DOMContentLoaded", () => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      chatBoxMem.innerHTML = saved;
+      chatBoxMem.scrollTop = chatBoxMem.scrollHeight;
+    }
+  });
+
+  // 2. Har naye message ke baad automatically save karo
+  const saveObserver = new MutationObserver(() => {
+    localStorage.setItem(STORAGE_KEY, chatBoxMem.innerHTML);
+  });
+  saveObserver.observe(chatBoxMem, { childList: true });
+
+  // 3. Clear Chat dabane par memory bhi saaf karo
+  const clearBtn = document.getElementById("chip-clear");
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+    });
+  }
+</script>
 </body>
 </html>
