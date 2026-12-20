@@ -116,7 +116,8 @@ const strangerReplies = [
     "Oye hero, pehle secret password batao! Main anjaan logon se baat nahi karti. 😤",
     "Arre tum kaun ho? Pehle password bolo, tabhi aage baat hogi! 🙄",
     "Anjaan logon ke liye entry band hai. Sahi password batao tabhi reply milega! 💅",
-    "Nice try! Bina password ke main apna mooh nahi kholti. Code batao pehle! 😏"
+    "Nice try! Bina password ke main apna mooh nahi kholti. Code batao pehle! 😏",
+    "tum thode se behen ke laude ho kya password mang rhi mai na sunai nhi de rha hi!😡"
 ];
 
 const nakhreFallbacks = [
