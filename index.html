@@ -155,6 +155,27 @@
     0%, 100% { box-shadow: 0 0 12px rgba(236, 72, 153, 0.5); transform: scale(1); }
     50% { box-shadow: 0 0 26px rgba(56, 189, 248, 0.95), 0 0 40px rgba(236, 72, 153, 0.7); transform: scale(1.08); }
   }
+  /* Floating Scroll-to-Bottom Button */
+  #scroll-down-btn {
+    position: fixed;
+    right: 16px;
+    bottom: 118px;
+    z-index: 30;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(10px);
+    color: #38bdf8;
+    font-size: 18px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+  #scroll-down-btn:active { transform: scale(0.92); }
 </style>
 </head>
 <body>
@@ -190,7 +211,8 @@
     <button id="remove-img-btn">✕</button>
   </div>
 
-    <div class="quick-chips">
+      <button id="scroll-down-btn" title="Neeche jao">↓</button>
+  <div class="quick-chips">
     <button class="chip-btn" id="chip-mood">Aurora Mood</button>
     <button class="chip-btn" id="chip-weather">Weather</button>
     <button class="chip-btn" id="chip-clear">Clear Chat</button>
@@ -690,6 +712,42 @@
       localStorage.removeItem(STORAGE_KEY);
     });
   }
+</script>
+<script>
+  const cBox = document.getElementById("chat-box");
+  const downBtn = document.getElementById("scroll-down-btn");
+  const statusTxt = document.getElementById("status-text");
+
+  // Upar scroll karne par ↓ button dikhao
+  cBox.addEventListener("scroll", () => {
+    const isNearBottom = cBox.scrollHeight - cBox.scrollTop - cBox.clientHeight < 120;
+    downBtn.style.display = isNearBottom ? "none" : "flex";
+  });
+
+  downBtn.addEventListener("click", () => {
+    cBox.scrollTop = cBox.scrollHeight;
+  });
+
+  // Send dabane par header mein "Thinking..." dikhao
+  document.getElementById("send-btn").addEventListener("click", () => {
+    if (document.getElementById("user-input").value.trim()) {
+      statusTxt.textContent = "Thinking...";
+      statusTxt.style.color = "#f472b6";
+    }
+  });
+
+  // Reply aate hi wapas "Online"
+  const statusObs = new MutationObserver((muts) => {
+    muts.forEach((m) => {
+      m.addedNodes.forEach((n) => {
+        if (n.classList && n.classList.contains("bot-msg")) {
+          statusTxt.textContent = "Online • Smart & Friendly";
+          statusTxt.style.color = "#38bdf8";
+        }
+      });
+    });
+  });
+  statusObs.observe(cBox, { childList: true });
 </script>
 </body>
 </html>
