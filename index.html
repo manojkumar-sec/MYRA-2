@@ -67,7 +67,41 @@
 
   #image-preview-box { position: relative; z-index: 10; display: none; align-items: center; gap: 10px; padding: 8px 16px; background: rgba(15, 23, 42, 0.85); border-top: 1px solid rgba(255, 255, 255, 0.1); }
   #preview-thumb { height: 48px; width: 48px; object-fit: cover; border-radius: 8px; border: 1px solid #ec4899; }
-  #remove-img-btn { background: #ef4444; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: bold; }
+  #remove-img-btn { background: #ef4444; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: bold; }  
+  /* Quick Command Chips */
+  .quick-chips {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(10px);
+  }
+  .quick-chips::-webkit-scrollbar { display: none; }
+  .chip-btn {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(30, 41, 59, 0.65);
+    color: #e2e8f0;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .chip-btn:active { transform: scale(0.94); background: rgba(236, 72, 153, 0.4); }
+
+  /* Mood Themes */
+  body.mood-focus .blob-1 { background: #10b981; }
+  body.mood-focus .blob-2 { background: #0f766e; }
+  body.mood-focus .blob-3 { background: #0284c7; }
+  body.mood-chill .blob-1 { background: #06b6d4; }
+  body.mood-chill .blob-2 { background: #3b82f6; }
+  body.mood-chill .blob-3 { background: #6366f1; }
+
 
   .input-area { position: relative; z-index: 10; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(16px); border-top: 1px solid rgba(255, 255, 255, 0.1); }
   #user-input { flex: 1; padding: 11px 16px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(30, 41, 59, 0.7); color: white; font-size: 15px; outline: none; }
@@ -146,6 +180,12 @@
     <img id="preview-thumb" src="" alt="Preview">
     <span style="font-size: 13px; color: #cbd5e1; flex: 1;">Photo ready hai...</span>
     <button id="remove-img-btn">✕</button>
+  </div>
+
+    <div class="quick-chips">
+    <button class="chip-btn" id="chip-mood">Aurora Mood</button>
+    <button class="chip-btn" id="chip-weather">Weather</button>
+    <button class="chip-btn" id="chip-clear">Clear Chat</button>
   </div>
 
   <div class="input-area">
@@ -550,6 +590,29 @@
     window.visualViewport.addEventListener('scroll', fixHeight);
     fixHeight();
   }
+</script>
+<script>
+  const moods = ["default", "mood-focus", "mood-chill"];
+  let moodIdx = 0;
+
+  document.getElementById("chip-mood").addEventListener("click", () => {
+    document.body.classList.remove("mood-focus", "mood-chill");
+    moodIdx = (moodIdx + 1) % moods.length;
+    if (moods[moodIdx] !== "default") {
+      document.body.classList.add(moods[moodIdx]);
+    }
+  });
+
+  document.getElementById("chip-weather").addEventListener("click", () => {
+    const input = document.getElementById("user-input");
+    input.value = "Aaj ka weather kaisa hai?";
+    document.getElementById("send-btn").click();
+  });
+
+  document.getElementById("chip-clear").addEventListener("click", () => {
+    document.getElementById("chat-box").innerHTML =
+      '<div class="message bot-msg">Chat clear ho gayi! Ab bolo kya scene hai?</div>';
+  });
 </script>
 </body>
 </html>
