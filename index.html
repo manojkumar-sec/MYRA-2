@@ -540,5 +540,16 @@
     if (currentAudio) currentAudio.pause();
   });
 </script>
+<script>
+  if (window.visualViewport) {
+    const fixHeight = () => {
+      document.body.style.height = window.visualViewport.height + 'px';
+      window.scrollTo(0, 0);
+    };
+    window.visualViewport.addEventListener('resize', fixHeight);
+    window.visualViewport.addEventListener('scroll', fixHeight);
+    fixHeight();
+  }
+</script>
 </body>
 </html>
