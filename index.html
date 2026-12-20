@@ -796,7 +796,8 @@
     if (!node.classList || !node.classList.contains("message")) return;
     if (!node.querySelector(".msg-time")) {
       const now = new Date();
-      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const timeStr = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+
       const span = document.createElement("span");
       span.className = "msg-time";
       span.textContent = timeStr;
