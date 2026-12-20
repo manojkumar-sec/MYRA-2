@@ -176,6 +176,31 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   }
   #scroll-down-btn:active { transform: scale(0.92); }
+  /* Message Time & Copy Toast */
+  .msg-time {
+    display: block;
+    font-size: 10px;
+    opacity: 0.65;
+    margin-top: 4px;
+    text-align: right;
+  }
+  #copy-toast {
+    position: fixed;
+    bottom: 130px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.92);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  #copy-toast.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -748,6 +773,55 @@
     });
   });
   statusObs.observe(cBox, { childList: true });
+</script>
+</script>
+
+<div id="copy-toast">Message copied!</div>
+
+<script>
+  const chatForPro = document.getElementById("chat-box");
+  const toastEl = document.getElementById("copy-toast");
+
+  function vibrateLight(ms = 18) {
+    if (navigator.vibrate) navigator.vibrate(ms);
+  }
+
+  // Har button tap par halka haptic vibration
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("button")) vibrateLight(16);
+  });
+
+  // Timestamp lagana + Double-tap par Copy
+  function enhanceMessage(node) {
+    if (!node.classList || !node.classList.contains("message")) return;
+    if (!node.querySelector(".msg-time")) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const span = document.createElement("span");
+      span.className = "msg-time";
+      span.textContent = timeStr;
+      node.appendChild(span);
+    }
+    if (!node.dataset.copyBound) {
+      node.dataset.copyBound = "1";
+      node.addEventListener("dblclick", () => {
+        const clone = node.cloneNode(true);
+        const t = clone.querySelector(".msg-time");
+        if (t) t.remove();
+        navigator.clipboard.writeText(clone.textContent.trim()).then(() => {
+          vibrateLight(28);
+          toastEl.classList.add("show");
+          setTimeout(() => toastEl.classList.remove("show"), 1300);
+        });
+      });
+    }
+  }
+
+  // Purane aur naye dono messages par apply karo
+  chatForPro.querySelectorAll(".message").forEach(enhanceMessage);
+  new MutationObserver((muts) => {
+    muts.forEach((m) => m.addedNodes.forEach(enhanceMessage));
+  }).observe(chatForPro, { childList: true });
 </script>
 </body>
 </html>
