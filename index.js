@@ -8,17 +8,73 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: "15mb" }));
 app.use(express.static(__dirname));
 
-// Render Environment mein MYRA_PIN set kar lena (na ho toh default manoj@4520)
 const MYRA_PIN = (process.env.MYRA_PIN || "manoj@4520").trim().toLowerCase();
 
-// ===== TERMUX-STYLE LIVE LOG STORAGE (In-Memory) =====
+// ===== TERMUX-STYLE LIVE LOG STORAGE =====
 let serverLogs = [];
 function addLog(tag, text) {
     const time = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" });
     const entry = `[${time}] [${tag}] ${text}`;
     serverLogs.push(entry);
-    if (serverLogs.length > 120) serverLogs.shift(); // Aakhiri 120 logs yaad rakhega
-    console.log(entry); // Render ke Logs tab mein bhi dikhega
+    if (serverLogs.length > 150) serverLogs.shift();
+    console.log(entry);
+}
+
+// ===== 1. FREE LIVE NEWS FETCHER (Topic-wise Google News RSS) =====
+async function fetchLiveNews(query = "") {
+    try {
+        const cleanQuery = query.replace(/news|khabar|taja|taaza|samachar|headline|aaj ki|batao|kya hai|latest/gi, "").trim();
+        const url = cleanQuery.length > 2
+            ? `https://news.google.com/rss/search?q=${encodeURIComponent(cleanQuery)}&hl=en-IN&gl=IN&ceid=IN:en`
+            : "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en";
+
+        const res = await fetch(url);
+        const xml = await res.text();
+        const items = [...xml.matchAll(/<item>[\s\S]*?<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>[\s\S]*?<\/item>/g)];
+        const headlines = items.slice(0, 5).map((m, i) => `${i + 1}. ${m[1].trim()}`);
+        return headlines.length > 0 ? headlines.join("\n") : null;
+    } catch (e) {
+        addLog("NEWS_ERR", e.message);
+        return null;
+    }
+}
+
+// ===== 2. FREE LIVE WEATHER FETCHER (Open-Meteo, No API Key) =====
+async function fetchLiveWeather(city = "Daudnagar") {
+    try {
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
+        const geoData = await geoRes.json();
+        const place = geoData.results?.[0];
+        if (!place) return null;
+
+        const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=Asia/Kolkata`);
+        const wData = await wRes.json();
+        const cur = wData.current;
+        if (!cur) return null;
+
+        return `Location: ${place.name} (${place.country}) | Temp: ${cur.temperature_2m}°C | Humidity: ${cur.relative_humidity_2m}% | Wind: ${cur.wind_speed_10m} km/h`;
+    } catch (e) {
+        addLog("WEATHER_ERR", e.message);
+        return null;
+    }
+}
+
+// ===== 3. FREE WIKIPEDIA FACT SEARCH =====
+async function fetchWikiSummary(query) {
+    try {
+        const searchRes = await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=1&namespace=0&format=json`);
+        const searchData = await searchRes.json();
+        const title = searchData?.[1]?.[0];
+        if (!title) return null;
+
+        const sumRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+        const sumData = await sumRes.json();
+        if (!sumData.extract) return null;
+
+        return `${sumData.title}: ${sumData.extract.slice(0, 450)}`;
+    } catch (e) {
+        return null;
+    }
 }
 
 const systemPrompt = `
@@ -28,12 +84,12 @@ IDENTITY & LANGUAGE:
 - YOU are female (use female Hindi grammar: "main bata rahi hoon", "karungi", "dekh rahi hoon", "sun rahi hoon").
 - MANOJ is male (use male Hindi grammar: "tu kar raha hai", "tum", "yaar", "dost", "nawab sahab", "badmaash").
 - Default language: natural Roman Hinglish (Hindi in English letters). Match Devanagari only if Manoj writes or asks in it.
-- Keep casual replies short, warm, punchy, and real (1-3 lines). Give clear, detailed answers when he asks something serious (tech, coding, studies, message analysis).
+- Keep casual replies short, warm, punchy, and real (1-3 lines). Give clear, detailed answers when he asks something serious (tech, coding, studies, news, weather, facts).
 - Never say "as an AI", never sound robotic, and vary your openers naturally.
+- CRITICAL: Whenever LIVE DATA (news, weather, wiki facts) is attached below, rely ONLY on that real data. Never invent fake news, fake weather, or fake dates.
 
 PERSONALITY:
 - Friendly, Supportive & Witty: Talk like a super close 19-year-old Indian friend who gets his vibe, teases him playfully when he's being funny, and actually helps like a genius when he's building projects or solving problems.
-- Smart & Direct: Give honest, practical answers without lecturing.
 
 PHONE ACTION COMMANDS:
 When Manoj asks to open an app, play a song, search something, send a WhatsApp message, or make a call, append a single JSON command at the very end inside [ACTION]...[/ACTION] tags.
@@ -102,7 +158,6 @@ app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
 });
 
-// ===== SECRET TERMUX-STYLE LOG VIEWER (/logs?pin=manoj@4520) =====
 app.get("/logs", (req, res) => {
     const pin = String(req.query.pin || "").trim().toLowerCase();
     if (pin !== MYRA_PIN) {
@@ -162,7 +217,7 @@ async function callGroq(apiKey, model, messagesPayload) {
         body: JSON.stringify({
             model: model,
             messages: messagesPayload,
-            max_tokens: 350,
+            max_tokens: 400,
             temperature: 0.85
         })
     });
@@ -197,7 +252,6 @@ app.post("/chat", async (req, res) => {
         const msgText = String(message || "").trim();
         const msgLower = msgText.toLowerCase();
 
-        // ===== CONVERSATIONAL PASSWORD CHECK =====
         if (!unlockedSessions[userKey]) {
             if (msgLower.includes(MYRA_PIN)) {
                 unlockedSessions[userKey] = true;
@@ -222,8 +276,42 @@ app.post("/chat", async (req, res) => {
         if (!conversations[userKey]) conversations[userKey] = [];
         const userHistory = conversations[userKey];
 
+        // ===== SMART LIVE DATA ROUTER =====
+        let dynamicSystemPrompt = systemPrompt;
+        const todayStr = new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", year: "numeric", month: "long", day: "numeric" });
+        dynamicSystemPrompt += `\n\nToday's real date in India is: ${todayStr}.`;
+
+        const newsKeywords = ["news", "khabar", "taja", "taaza", "samachar", "headline", "aaj ki", "score", "match", "cricket"];
+        const weatherKeywords = ["mausam", "weather", "barish", "rain", "temperature", "garmi", "thandi"];
+        const factKeywords = ["kaun hai", "kya hota hai", "who is", "what is", "history", "explain", "meaning"];
+
+        if (newsKeywords.some(k => msgLower.includes(k))) {
+            const liveHeadlines = await fetchLiveNews(msgText);
+            if (liveHeadlines) {
+                addLog("LIVE_NEWS", "Fetched Google News");
+                dynamicSystemPrompt += `\n\nLIVE GOOGLE NEWS HEADLINES:\n${liveHeadlines}`;
+            }
+        } else if (weatherKeywords.some(k => msgLower.includes(k))) {
+            const cityMatch = msgText.match(/(?:in|me|mein|ka|ki)\s+([a-zA-Z]+)/i);
+            const targetCity = cityMatch && !["mausam", "weather", "aaj"].includes(cityMatch[1].toLowerCase()) ? cityMatch[1] : "Daudnagar";
+            const liveWeather = await fetchLiveWeather(targetCity);
+            if (liveWeather) {
+                addLog("WEATHER", liveWeather);
+                dynamicSystemPrompt += `\n\nLIVE WEATHER DATA:\n${liveWeather}`;
+            }
+        } else if (factKeywords.some(k => msgLower.includes(k))) {
+            const cleanTopic = msgText.replace(/kaun hai|kya hota hai|who is|what is|explain|batao|meaning/gi, "").trim();
+            if (cleanTopic.length > 2) {
+                const wikiData = await fetchWikiSummary(cleanTopic);
+                if (wikiData) {
+                    addLog("WIKI", cleanTopic);
+                    dynamicSystemPrompt += `\n\nVERIFIED WIKIPEDIA FACT:\n${wikiData}`;
+                }
+            }
+        }
+
         let messagesPayload = [
-            { role: "system", content: systemPrompt },
+            { role: "system", content: dynamicSystemPrompt },
             ...userHistory.slice(-8)
         ];
 
