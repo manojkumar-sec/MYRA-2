@@ -46,7 +46,6 @@
   #user-input::placeholder { color: #94a3b8; }
   .send-btn { padding: 11px 18px; border-radius: 24px; border: none; background: linear-gradient(135deg, #ec4899, #8b5cf6); color: white; font-weight: 600; font-size: 14px; cursor: pointer; }
 
-  /* Advanced SVG Mic Button */
   #mic-btn {
     background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(236, 72, 153, 0.25));
     border: 1px solid rgba(236, 72, 153, 0.45);
@@ -63,13 +62,13 @@
     50% { box-shadow: 0 0 0 11px rgba(239, 68, 68, 0); }
   }
 
-  /* Live Call Overlay */
   #live-call-overlay { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 50px 20px 45px; background: radial-gradient(circle at center, #111827 0%, #030408 100%); }
   .call-top-info { text-align: center; }
   .call-top-info h2 { font-size: 26px; background: linear-gradient(90deg, #f472b6, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   #call-status { margin-top: 8px; font-size: 14px; color: #38bdf8; letter-spacing: 0.3px; }
+  .tap-hint { font-size: 12px; color: #64748b; margin-top: 4px; }
 
-  .orb-wrapper { position: relative; width: 230px; height: 230px; display: flex; align-items: center; justify-content: center; perspective: 800px; }
+  .orb-wrapper { position: relative; width: 230px; height: 230px; display: flex; align-items: center; justify-content: center; perspective: 800px; cursor: pointer; }
   .aurora-halo { position: absolute; width: 250px; height: 250px; border-radius: 50%; background: conic-gradient(from 0deg, #ec4899, #8b5cf6, #06b6d4, #10b981, #ec4899); filter: blur(28px); opacity: 0.65; animation: spinAurora 6s linear infinite; }
   .aurora-3d-orb { position: relative; width: 185px; height: 185px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.05) 28%, transparent 60%), radial-gradient(circle at 70% 75%, #ec4899 0%, #7c3aed 45%, #06b6d4 85%, #0f172a 100%); box-shadow: inset -18px -18px 35px rgba(0,0,0,0.75), inset 12px 12px 25px rgba(255,255,255,0.35), 0 0 45px rgba(236,72,153,0.6), 0 0 85px rgba(6,182,212,0.45); animation: orbBreathe 3.5s ease-in-out infinite, spinGradient 8s linear infinite; }
   .orb-speaking .aurora-3d-orb { animation: orbSpeak 0.65s ease-in-out infinite alternate, spinGradient 3s linear infinite; }
@@ -101,7 +100,7 @@
       <div class="avatar">M</div>
       <div class="name-box">
         <h2>MYRA ❤️</h2>
-        <span id="status-text">Online • Smart & Savage</span>
+        <span id="status-text">Online • Smart & Friendly</span>
       </div>
     </div>
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </div>
 
   <div class="chat-box" id="chat-box">
-    <div class="message bot-msg">Lo aa gaye nawab sahab! Gaana bajwana hai, Free Fire India khelna hai, ya kuch kaam hai?</div>
+    <div class="message bot-msg">Hello! Pehle secret password batao, phir hi baat hogi. 😉</div>
   </div>
 
   <div id="image-preview-box">
@@ -139,8 +138,9 @@
     <div class="call-top-info">
       <h2>MYRA ❤️</h2>
       <p id="call-status">Connecting...</p>
+      <p class="tap-hint">(Beech mein rokne ke liye orb par tap karo)</p>
     </div>
-    <div class="orb-wrapper" id="orb-wrapper">
+    <div class="orb-wrapper" id="orb-wrapper" title="Tap to interrupt">
       <div class="aurora-halo"></div>
       <div class="orb-ring"></div>
       <div class="aurora-3d-orb"></div>
@@ -150,9 +150,7 @@
       <button id="end-call-btn" class="end-call-btn" title="Call cut karo">📵</button>
     </div>
   </div>
-
 <script>
-  // ===== SESSION STORAGE: Tab band karte hi password + baatein dono reset! =====
   let mySessionId = sessionStorage.getItem("myra_session_id");
   if (!mySessionId) {
     mySessionId = "user_" + Math.random().toString(36).substring(2, 10);
@@ -198,7 +196,17 @@
     }
   });
 
-  // ===== DIRECT ANDROID APP INTENTS =====
+  orbWrapper.addEventListener("click", () => {
+    if (!isLiveCall) return;
+    if (isAiSpeaking && currentAudio) {
+      currentAudio.pause();
+      isAiSpeaking = false;
+      orbWrapper.classList.remove("orb-speaking");
+      callStatus.textContent = "Haan bolo, sun rahi hoon...";
+      setTimeout(startListening, 200);
+    }
+  });
+
   function executeAction(action) {
     if (!action || !action.type) return;
     const q = encodeURIComponent(action.query || "");
@@ -282,7 +290,6 @@
     const cleanText = text.replace(/[\u{1F600}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F300}-\u{1F5FF}\u{1F900}-\u{1F9FF}]/gu, "").trim();
     if (!cleanText) { if (onDoneCallback) onDoneCallback(); return; }
 
-    // MYRA bolne se pehle MIC poori tarah band (Self-Echo Fix!)
     isAiSpeaking = true;
     stopListeningSafe();
     finalTranscriptBuffer = "";
@@ -295,7 +302,6 @@
 
     const finishSpeaking = () => {
       orbWrapper.classList.remove("orb-speaking");
-      // 600ms delay taaki speaker ki aakhiri goonj mic na pakde
       setTimeout(() => {
         isAiSpeaking = false;
         if (onDoneCallback) onDoneCallback();
@@ -404,7 +410,6 @@
     recognition.maxAlternatives = 1;
 
     recognition.onresult = (event) => {
-      // Agar MYRA khud bol rahi hai toh mic ka data ignore karo!
       if (isAiSpeaking || isWaitingReply) return;
 
       clearTimeout(silenceTimer);
@@ -424,13 +429,11 @@
 
       if (isLiveCall) {
         callSubtitle.textContent = `"${latestSpokenText}"`;
-        // Live call mein 1.8 second chup hote hi apne aap chala jayega!
         silenceTimer = setTimeout(flushAndSendSpoken, 1800);
       } else if (wakeMode) {
         silenceTimer = setTimeout(flushAndSendSpoken, 1800);
       } else {
         userInput.value = latestSpokenText;
-        // Normal chat mein 15 second ka time, ya turant Send / Mic dabao
         silenceTimer = setTimeout(flushAndSendSpoken, 15000);
       }
     };
@@ -476,7 +479,7 @@
     if (!recognition) return alert("Browser mein voice support nahi hai.");
     wakeMode = !wakeMode;
     wakeToggle.classList.toggle("wake-on", wakeMode);
-    statusText.textContent = wakeMode ? 'Listening for "Hey Myra"...' : "Online • Smart & Savage";
+    statusText.textContent = wakeMode ? 'Listening for "Hey Myra"...' : "Online • Smart & Friendly";
     if (wakeMode) {
       startListening();
     } else {
