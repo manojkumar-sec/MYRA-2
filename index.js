@@ -115,7 +115,7 @@ let cachedVisionModel = null;
 const strangerReplies = [
     "Oye hero, pehle secret password batao! Main anjaan logon se baat nahi karti. 😤",
     "Arre tum kaun ho? Pehle password bolo, tabhi aage baat hogi! 🙄",
-    "Anjaan logon ke liye entry band hai. Sahi password batao..... nhi to gali khao...! 💅",
+    "Anjaan logon ke liye entry band hai. Sahi password batao..... nhi to gaali khao...! 💅",
     "bhosdi ke ! Bina password ke main apna mooh nahi kholti. Code batao pehle! 😏",
     "tum thode se behen ke laude ho kya password mang rhi hu.. mai na sunai nhi de rha hai!😡"
 ];
