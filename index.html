@@ -147,6 +147,14 @@
   .call-controls { display: flex; align-items: center; justify-content: center; gap: 24px; }
   .end-call-btn { width: 68px; height: 68px; border-radius: 50%; border: none; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; font-size: 26px; cursor: pointer; box-shadow: 0 0 28px rgba(239,68,68,0.65); transition: 0.2s; }
   .end-call-btn:active { transform: scale(0.92); }
+  /* Avatar Neon Pulse */
+  .avatar.thinking {
+    animation: avatarPulse 1.1s infinite ease-in-out;
+  }
+  @keyframes avatarPulse {
+    0%, 100% { box-shadow: 0 0 12px rgba(236, 72, 153, 0.5); transform: scale(1); }
+    50% { box-shadow: 0 0 26px rgba(56, 189, 248, 0.95), 0 0 40px rgba(236, 72, 153, 0.7); transform: scale(1.08); }
+  }
 </style>
 </head>
 <body>
@@ -613,6 +621,48 @@
     document.getElementById("chat-box").innerHTML =
       '<div class="message bot-msg">Chat clear ho gayi! Ab bolo kya scene hai?</div>';
   });
+</script>
+<script>
+  const avatarEl = document.querySelector(".avatar");
+  const chatBoxEl = document.getElementById("chat-box");
+
+  const focusWords = ["study", "padhai", "code", "coding", "html", "js", "drone", "rc", "physics", "math", "exam", "focus", "bseb"];
+  const chillWords = ["chill", "raat", "night", "walk", "music", "sleep", "neend", "shaant", "weather", "mausam", "fog", "thand"];
+
+  function autoSwitchMood(text) {
+    const t = text.toLowerCase();
+    if (focusWords.some(w => t.includes(w))) {
+      document.body.classList.remove("mood-chill");
+      document.body.classList.add("mood-focus");
+    } else if (chillWords.some(w => t.includes(w))) {
+      document.body.classList.remove("mood-focus");
+      document.body.classList.add("mood-chill");
+    } else {
+      document.body.classList.remove("mood-focus", "mood-chill");
+    }
+  }
+
+  // Send dabane par Auto Mood + Avatar Pulse start
+  document.getElementById("send-btn").addEventListener("click", () => {
+    const val = document.getElementById("user-input").value;
+    if (val.trim()) {
+      autoSwitchMood(val);
+      avatarEl.classList.add("thinking");
+    }
+  });
+
+  // Jaise hi MYRA ka naya message chat box mein aaye, pulse band
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((m) => {
+      m.addedNodes.forEach((node) => {
+        if (node.classList && node.classList.contains("bot-msg")) {
+          avatarEl.classList.remove("thinking");
+          autoSwitchMood(node.textContent || "");
+        }
+      });
+    });
+  });
+  observer.observe(chatBoxEl, { childList: true });
 </script>
 </body>
 </html>
