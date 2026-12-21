@@ -201,6 +201,37 @@
     transition: opacity 0.25s ease;
   }
   #copy-toast.show { opacity: 1; }
+  /* Stylish Code Block inside MYRA messages */
+  .myra-code-wrap {
+    position: relative;
+    margin: 8px 0 4px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0b1120;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+  .myra-code-wrap pre {
+    margin: 0;
+    padding: 28px 12px 10px;
+    overflow-x: auto;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #e2e8f0;
+    white-space: pre;
+  }
+  .myra-copy-code {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    padding: 2px 8px;
+    font-size: 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(30, 41, 59, 0.9);
+    color: #38bdf8;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -823,6 +854,38 @@
   new MutationObserver((muts) => {
     muts.forEach((m) => m.addedNodes.forEach(enhanceMessage));
   }).observe(chatForPro, { childList: true });
+</script>
+<script>
+  const chatCodeBox = document.getElementById("chat-box");
+  const msgInputEl = document.getElementById("user-input");
+
+  // 1. OTG / Physical Keyboard: Enter = Send, Shift+Enter = New Line
+  if (msgInputEl) {
+    msgInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById("send-btn").click();
+      }
+    });
+  }
+
+  // 2. ```code``` वाले टेक्स्ट को सुंदर बॉक्स + Copy बटन में बदलो
+  function formatCodeBlocks(node) {
+    if (!node.classList || !node.classList.contains("bot-msg")) return;
+    if (node.dataset.codeFormatted) return;
+    if (!node.innerHTML.includes("```")) return;
+
+    node.dataset.codeFormatted = "1";
+    node.innerHTML = node.innerHTML.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (m, code) => {
+      const clean = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").trim();
+      return `<div class="myra-code-wrap"><button class="myra-copy-code" onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText);this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1200)">Copy</button><pre>${clean}</pre></div>`;
+    });
+  }
+
+  chatCodeBox.querySelectorAll(".bot-msg").forEach(formatCodeBlocks);
+  new MutationObserver((muts) => {
+    muts.forEach((m) => m.addedNodes.forEach(formatCodeBlocks));
+  }).observe(chatCodeBox, { childList: true });
 </script>
 </body>
 </html>
