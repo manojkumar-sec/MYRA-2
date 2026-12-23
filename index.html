@@ -232,6 +232,51 @@
     color: #38bdf8;
     cursor: pointer;
   }
+  /* Speak Button on MYRA messages */
+  .speak-msg-btn {
+    background: transparent;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #38bdf8;
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 11px;
+    margin-top: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .speak-msg-btn.speaking {
+    background: rgba(236, 72, 153, 0.25);
+    border-color: #f472b6;
+    color: #f472b6;
+  }
+
+  /* 3-Dot Typing Indicator */
+  .typing-bubble {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin: 6px 0;
+    align-self: flex-start;
+  }
+  .typing-bubble span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #38bdf8;
+    animation: typingBounce 1.2s infinite ease-in-out;
+  }
+  .typing-bubble span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-bubble span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40% { transform: translateY(-6px); opacity: 1; }
+  }
 </style>
 </head>
 <body>
@@ -886,6 +931,80 @@
   new MutationObserver((muts) => {
     muts.forEach((m) => m.addedNodes.forEach(formatCodeBlocks));
   }).observe(chatCodeBox, { childList: true });
+</script>
+<script>
+  const chatVoiceBox = document.getElementById("chat-box");
+  let typingNode = null;
+
+  // 1. Har bot message par 🔊 Suno button lagana
+  function addSpeakButton(node) {
+    if (!node.classList || !node.classList.contains("bot-msg")) return;
+    if (node.querySelector(".speak-msg-btn")) return;
+
+    const btn = document.createElement("button");
+    btn.className = "speak-msg-btn";
+    btn.textContent = "🔊 Suno";
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!("speechSynthesis" in window)) return;
+
+      if (btn.classList.contains("speaking")) {
+        window.speechSynthesis.cancel();
+        btn.classList.remove("speaking");
+        btn.textContent = "🔊 Suno";
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      document.querySelectorAll(".speak-msg-btn.speaking").forEach(b => {
+        b.classList.remove("speaking");
+        b.textContent = "🔊 Suno";
+      });
+
+      const clone = node.cloneNode(true);
+      clone.querySelectorAll(".msg-time, .speak-msg-btn, .myra-code-wrap").forEach(el => el.remove());
+      const utter = new SpeechSynthesisUtterance(clone.textContent.trim());
+      utter.lang = "hi-IN";
+      utter.rate = 1.0;
+
+      btn.classList.add("speaking");
+      btn.textContent = "⏹ Stop";
+
+      utter.onend = () => {
+        btn.classList.remove("speaking");
+        btn.textContent = "🔊 Suno";
+      };
+      window.speechSynthesis.speak(utter);
+    });
+
+    node.appendChild(btn);
+  }
+
+  // 2. Send dabane par 3-dot Typing Indicator dikhana
+  document.getElementById("send-btn").addEventListener("click", () => {
+    const val = document.getElementById("user-input").value.trim();
+    if (!val) return;
+    if (typingNode) typingNode.remove();
+    typingNode = document.createElement("div");
+    typingNode.className = "typing-bubble";
+    typingNode.innerHTML = "<span></span><span></span><span></span>";
+    chatVoiceBox.appendChild(typingNode);
+    chatVoiceBox.scrollTop = chatVoiceBox.scrollHeight;
+  });
+
+  // Purane aur naye messages par apply + reply aate hi dots hatana
+  chatVoiceBox.querySelectorAll(".bot-msg").forEach(addSpeakButton);
+  new MutationObserver((muts) => {
+    muts.forEach((m) => {
+      m.addedNodes.forEach((n) => {
+        if (n.classList && n.classList.contains("bot-msg")) {
+          if (typingNode) { typingNode.remove(); typingNode = null; }
+          addSpeakButton(n);
+        }
+      });
+    });
+  }).observe(chatVoiceBox, { childList: true });
 </script>
 </body>
 </html>
