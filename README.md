@@ -13,4 +13,5 @@ A smart, voice-enabled personal AI companion web app built with **Node.js, Expre
 ## Screenshots
 | Security Lock Screen | Coding & Live Weather |
 | :---: | :---: |
-| ![MYRA Lock Screen](17940.png) | ![MYRA Coding and Weather](17942.png) |
+| | ![MYRA Lock Screen](Screenshot_2026-12-25-17-59-50-067_...jpg) | ![MYRA Coding and Weather](Screenshot_2026-12-25-18-05-13-747_...jpg) |
+
